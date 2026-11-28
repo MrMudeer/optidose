@@ -1,0 +1,10 @@
+{
+  "label": "Illustrative data",
+  "_note": "Illustrative step-down trials. Only trials with status 'completed' and outlet quality in spec count as validated (run-rate) savings.",
+  "trials": [
+    { "pointId": "ahmadi-gcd-manifold-b", "status": "completed", "completedOn": "2026-09-18", "fromDoseppm": 30, "toDoseppm": 24, "flowBblPerDay": 25000, "priceKdPerL": 2.2, "bswPctAfter": 0.15, "saltPtbAfter": 4.2 },
+    { "pointId": "gc7-manifold-a", "status": "completed", "completedOn": "2026-10-05", "fromDoseppm": 28, "toDoseppm": 22.5, "flowBblPerDay": 28000, "priceKdPerL": 2.2, "bswPctAfter": 0.18, "saltPtbAfter": 5.0 },
+    { "pointId": "wafra-gcw1-manifold-a", "status": "completed", "completedOn": "2026-10-29", "fromDoseppm": 38, "toDoseppm": 33, "flowBblPerDay": 30000, "priceKdPerL": 2.2, "bswPctAfter": 0.24, "saltPtbAfter": 6.5 },
+    { "pointId": "gc4-manifold-a", "status": "in-progress", "fromDoseppm": 45, "toDoseppm": 40.5, "flowBblPerDay": 40000, "priceKdPerL": 2.2 }
+  ]
+}
