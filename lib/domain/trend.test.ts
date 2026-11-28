@@ -34,6 +34,8 @@ describe("trend", () => {
       "ahmadi-gcd-manifold-b": "stable",
       "umm-gudair-gc1-header-2": "getting_worse",
       "wafra-gcw1-manifold-a": "stable",
+      "khafji-platform-a": "stable",
+      "khafji-platform-b": "getting_worse",
     });
   });
 });

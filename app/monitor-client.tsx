@@ -24,6 +24,7 @@ import {
 } from "@/lib/domain/trend";
 import { fmtNum } from "@/lib/format";
 import { MONITOR_POINTS } from "@/lib/monitor";
+import { OFFSHORE_PATHS, WELL_PATHS } from "@/components/monitor/glyphs";
 import { cn } from "@/lib/utils";
 
 const PointsMap = dynamic(() => import("@/components/monitor/points-map").then((m) => m.PointsMap), {
@@ -52,6 +53,22 @@ const ROWS = MONITOR_POINTS.map((m) => ({ ...m, trend: trendFor(m.history.result
 );
 
 const chartConfig = { bswPct: { label: "BS&W", color: "var(--chart-1)" } } satisfies ChartConfig;
+
+/** Neutral marker sample for the map legend (shape + glyph, no status colour). */
+function LegendGlyph({ paths, round = false }: { paths: string[]; round?: boolean }) {
+  return (
+    <span
+      className={cn("inline-flex size-[18px] shrink-0 items-center justify-center bg-[#475569]", round ? "rounded-full" : "rounded-[5px]")}
+      aria-hidden
+    >
+      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        {paths.map((d) => (
+          <path key={d} d={d} />
+        ))}
+      </svg>
+    </span>
+  );
+}
 
 function Dot({ status }: { status: TrendStatus }) {
   return <span className="inline-block size-2.5 shrink-0 rounded-full" style={{ background: STATUS_COLOR[status] }} aria-hidden />;
@@ -143,6 +160,7 @@ export function MonitorClient() {
                 color: STATUS_COLOR[r.trend.status],
                 label: TREND_LABEL[r.trend.status],
                 attention: needsAttention(r.trend.status),
+                offshore: r.point.offshore,
               }))}
               selectedId={selectedId}
               onSelect={setSelectedId}
@@ -154,6 +172,14 @@ export function MonitorClient() {
                   {TREND_LABEL[s]}
                 </li>
               ))}
+              <li className="flex items-center gap-2">
+                <LegendGlyph paths={WELL_PATHS} round />
+                Onshore well
+              </li>
+              <li className="flex items-center gap-2">
+                <LegendGlyph paths={OFFSHORE_PATHS} />
+                Offshore platform (lab results about every 2 weeks)
+              </li>
             </ul>
           </section>
 

@@ -1,11 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowDown, ArrowUp } from "lucide-react";
+import { ArrowDown, ArrowUp, Coins, Droplets, PiggyBank, ShieldCheck, Trophy } from "lucide-react";
+import { KpiCounter } from "@/components/ui/kpi-counter";
+import { PartitionBar } from "@/components/ui/partition-bar";
+import { LiftCard, Reveal, Stagger } from "@/components/motion/primitives";
 import { Bar, BarChart, CartesianGrid, Cell, LabelList, Line, LineChart, ReferenceLine, XAxis, YAxis } from "recharts";
 import { Button } from "@/components/ui/button";
 import { ChartContainer, ChartTooltip, type ChartConfig } from "@/components/ui/chart";
-import { EmptyOutput, PageHeader, StatCard, StatusBadge, type Tone } from "@/components/feature/feature-shell";
+import { EmptyOutput, PageHeader, StatusBadge, type Tone } from "@/components/feature/feature-shell";
 import { costRows, SAMPLE_VENDORS, trialSavings, type CostRow } from "@/lib/cost";
 import {
   averageCostPer1000BblKd,
@@ -70,40 +73,65 @@ export function CostClient() {
       />
 
       {/* 1. KPIs */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
-          label="Annual chemical cost"
-          value={fmtKd(totalAnnual)}
-          unit="/ year"
-          caption={`Pump rate × 365 × price, across ${rows.length} injection points.`}
-        />
-        <StatCard
-          label="Validated savings"
-          value={fmtKd(validated)}
-          unit="/ year"
-          caption={
-            <>
-              <span className="font-medium text-foreground">Run-rate, not cash realised.</span> From {countedTrials} completed
-              step-downs that stayed in spec.
-            </>
-          }
-        />
-        <StatCard
-          label="Potential savings"
-          value={fmtKd(split.totalKd)}
-          unit="/ year"
-          badge={confidence ? <StatusBadge tone="neutral">{confidence} confidence</StatusBadge> : null}
-          caption={
-            `From Dose Advisor recommendations at ${opportunityPoints} points` +
-            (vendorsLoaded ? ", plus the product switch below." : ". Load the vendor sample to add product savings.")
-          }
-        />
-        <StatCard
-          label="Average cost per 1,000 bbl"
-          value={`KD ${fmtNum(avgPer1000, 2)}`}
-          caption="Total chemical cost ÷ barrels treated (flow-weighted)."
-        />
-      </div>
+      <Stagger className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <LiftCard className="rounded-2xl">
+          <KpiCounter
+            className="h-full"
+            label="Annual chemical cost"
+            prefix="KD"
+            value={totalAnnual}
+            suffix="/ year"
+            icon={<Coins className="size-5" strokeWidth={1.75} />}
+            accent="var(--chart-2)"
+            hint={`Pump rate × 365 × price, across ${rows.length} injection points.`}
+          />
+        </LiftCard>
+        <LiftCard className="rounded-2xl">
+          <KpiCounter
+            className="h-full"
+            label="Validated savings"
+            prefix="KD"
+            value={validated}
+            suffix="/ year"
+            icon={<ShieldCheck className="size-5" strokeWidth={1.75} />}
+            accent="var(--status-on-target)"
+            hint={
+              <>
+                <span className="font-medium text-foreground">Run-rate, not cash realised.</span> From {countedTrials}{" "}
+                completed step-downs that stayed in spec.
+              </>
+            }
+          />
+        </LiftCard>
+        <LiftCard className="rounded-2xl">
+          <KpiCounter
+            className="h-full ring-1 ring-primary/25"
+            label="Potential savings"
+            prefix="KD"
+            value={split.totalKd}
+            suffix="/ year"
+            icon={<PiggyBank className="size-5" strokeWidth={1.75} />}
+            accent="var(--primary)"
+            badge={confidence ? <StatusBadge tone="neutral">{confidence} confidence</StatusBadge> : undefined}
+            hint={
+              `From Dose Advisor recommendations at ${opportunityPoints} points` +
+              (vendorsLoaded ? ", plus the product switch below." : ". Load the vendor sample to add product savings.")
+            }
+          />
+        </LiftCard>
+        <LiftCard className="rounded-2xl">
+          <KpiCounter
+            className="h-full"
+            label="Average cost per 1,000 bbl"
+            prefix="KD"
+            value={avgPer1000}
+            decimals={2}
+            icon={<Droplets className="size-5" strokeWidth={1.75} />}
+            accent="var(--chart-3)"
+            hint="Total chemical cost ÷ barrels treated (flow-weighted)."
+          />
+        </LiftCard>
+      </Stagger>
 
       {/* 2. Savings split */}
       <section className="glass rounded-2xl p-6" aria-labelledby="split-h">
@@ -116,14 +144,28 @@ export function CostClient() {
             <span className="font-semibold text-foreground">{fmtKd(split.totalKd)} / year</span>
           </p>
         </div>
-        <div className="mt-4 flex h-4 w-full overflow-hidden rounded-full bg-surface-raised" aria-hidden>
-          <div className="h-full bg-primary" style={{ width: `${split.doseShare * 100}%` }} />
-          <div
-            className="h-full bg-chart-2"
-            style={{ width: `${split.totalKd > 0 ? (1 - split.doseShare) * 100 : 0}%` }}
+        <div className="mt-5">
+          <PartitionBar
+            segments={[
+              {
+                key: "dose",
+                value: split.doseKd,
+                color: "var(--primary)",
+                title: `${fmtKd(split.doseKd)} · dose`,
+                detail: `${fmtNum(split.doseShare * 100, 0)} % of potential`,
+              },
+              {
+                key: "product",
+                value: split.productKd,
+                color: "var(--chart-2)",
+                title: `${fmtKd(split.productKd)} · product`,
+                detail: `${fmtNum((1 - split.doseShare) * 100, 0)} % of potential`,
+              },
+            ]}
           />
+          {split.totalKd <= 0 ? <div className="h-3 w-full rounded-full bg-surface-raised" aria-hidden /> : null}
         </div>
-        <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-xs text-muted-foreground">
+        <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-1 border-t border-border pt-3 text-xs text-muted-foreground">
           <li className="flex items-center gap-2">
             <span className="size-2.5 rounded-sm bg-primary" /> Dose savings: lower doses that past readings show still keep
             spec
@@ -197,8 +239,8 @@ function VendorSection({
           <div className="overflow-x-auto">
             <table className="w-full text-sm tabular-nums [&_td]:whitespace-nowrap">
               <thead className="text-left text-xs text-muted-foreground">
-                <tr className="border-b border-border">
-                  <th className="py-2 pr-4 font-medium">Product</th>
+                <tr className="border-b border-border bg-surface-raised/70">
+                  <th className="py-2.5 pl-3 pr-4 font-medium">Product</th>
                   <th className="py-2 pr-4 font-medium text-right">Price / L</th>
                   <th className="py-2 pr-4 font-medium text-right">Sweet spot</th>
                   <th className="py-2 pr-4 font-medium text-right">Water in oil</th>
@@ -208,14 +250,14 @@ function VendorSection({
               </thead>
               <tbody>
                 {comparison.vendors.map((v) => (
-                  <tr key={v.id} className={cn("border-b border-border/60", v.id === best?.id && "bg-primary/5")}>
-                    <td className="py-2.5 pr-4 font-medium">
+                  <tr key={v.id} className={cn("border-b border-border/60 transition-colors hover:bg-surface-raised/60", v.id === best?.id && "bg-primary/5")}>
+                    <td className="py-3 pl-3 pr-4 font-medium">
                       {v.name}
                       {v.id === SAMPLE_VENDORS.currentProductId ? (
                         <span className="ml-2 text-xs font-normal text-muted-foreground">(current)</span>
                       ) : null}
                       {v.id === best?.id ? (
-                        <span className="ml-2 text-xs font-medium text-primary-hover">Cheapest</span>
+                        <span className="ml-2 inline-flex h-5 items-center rounded-full bg-primary/10 px-2 text-[11px] font-semibold text-primary">Cheapest</span>
                       ) : null}
                     </td>
                     <td className="py-2.5 pr-4 text-right">KD {fmtNum(v.priceKdPerL, 2)}</td>
@@ -238,8 +280,16 @@ function VendorSection({
           </div>
 
           {best ? (
-            <div className="rounded-xl bg-primary/8 ring-1 ring-primary/30 p-5">
-              <div className="text-xs font-medium text-primary-hover">Recommendation</div>
+            <Reveal
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="flex gap-4 rounded-xl bg-[linear-gradient(90deg,rgba(14,116,144,0.08),rgba(14,116,144,0.02))] ring-1 ring-primary/25 p-5"
+            >
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground" aria-hidden>
+                <Trophy className="size-5" strokeWidth={1.75} />
+              </span>
+              <div className="min-w-0">
+              <div className="text-xs font-semibold text-primary">Recommendation</div>
               <p className="mt-1 text-lg font-semibold tracking-[-0.01em]">
                 {best.name} at {fmtNum(best.sweetSpotppm!, 0)} ppm: cheapest per barrel
                 {best.priceKdPerL === priciestPerL ? ", even with the highest price per litre" : ""}.
@@ -251,7 +301,8 @@ function VendorSection({
                 {fmtNum(best.bswPctAtSweetSpot!, 2)} % and salt {fmtNum(best.saltPtbAtSweetSpot!, 1)} PTB (in spec ✓).
                 Confirm with a field trial before switching.
               </p>
-            </div>
+              </div>
+            </Reveal>
           ) : null}
 
           <div className="grid gap-6 lg:grid-cols-2">
@@ -374,7 +425,7 @@ function Breakdown({ rows }: { rows: CostRow[] }) {
     const active = sort.key === key;
     return (
       <th
-        className={cn("py-2 pr-4 font-medium", right && "text-right")}
+        className={cn("py-2.5 pr-4 font-medium first:pl-3", right && "text-right")}
         aria-sort={active ? (sort.dir === 1 ? "ascending" : "descending") : "none"}
       >
         <button
@@ -406,7 +457,7 @@ function Breakdown({ rows }: { rows: CostRow[] }) {
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-sm tabular-nums [&_td]:whitespace-nowrap">
             <thead className="text-left text-xs text-muted-foreground">
-              <tr className="border-b border-border">
+              <tr className="border-b border-border bg-surface-raised/70">
                 {head("name", "Field / gathering centre / point", false)}
                 {head("annualCostKd", "Annual cost")}
                 {head("costPer1000BblKd", "Cost / 1,000 bbl")}
@@ -419,8 +470,8 @@ function Breakdown({ rows }: { rows: CostRow[] }) {
                 const q = QUALITY[r.quality.overall];
                 const isTop = top.has(r.point.id);
                 return (
-                  <tr key={r.point.id} className={cn("border-b border-border/60", isTop && "bg-primary/6")}>
-                    <td className="py-2.5 pr-4">
+                  <tr key={r.point.id} className={cn("border-b border-border/60 transition-colors hover:bg-surface-raised/60", isTop && "bg-primary/6")}>
+                    <td className="py-3 pl-3 pr-4">
                       <div className="font-medium">{r.point.oilfield}</div>
                       <div className="text-xs text-muted-foreground">
                         {r.gatheringCentre} · {r.pointLabel}

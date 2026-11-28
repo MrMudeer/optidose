@@ -4,17 +4,30 @@ import { useEffect, useRef } from "react";
 import "leaflet/dist/leaflet.css";
 import type { DivIcon, Map as LeafletMap, Marker } from "leaflet";
 
-export type MapPoint = { id: string; name: string; lat: number; lng: number; color: string; label: string; attention?: boolean; labelSide?: string };
+import { glyphSvg, OFFSHORE_PATHS, WELL_PATHS } from "./glyphs";
 
-/** Oil-well (derrick) glyph, white on the status colour. */
-const WELL_SVG = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-  <path d="M8 21 12 3l4 18"/><path d="M9.3 15h5.4"/><path d="M10.4 10h3.2"/><path d="M5 21h14"/></svg>`;
+export type MapPoint = {
+  id: string;
+  name: string;
+  lat: number;
+  lng: number;
+  color: string;
+  label: string;
+  attention?: boolean;
+  labelSide?: string;
+  offshore?: boolean;
+};
+
+/** White glyph on the status colour: derrick for onshore wells, platform-over-waves for offshore. */
+const WELL_SVG = glyphSvg(WELL_PATHS, 16, "#fff");
+const OFFSHORE_SVG = glyphSvg(OFFSHORE_PATHS, 17, "#fff");
 
 function wellIcon(L: typeof import("leaflet"), p: MapPoint, selected: boolean): DivIcon {
   const size = selected ? 34 : 28;
+  const cls = `well-pin${p.offshore ? " is-offshore" : ""}${selected ? " is-selected" : ""}${p.attention ? " needs-attention" : ""}`;
   return L.divIcon({
     className: "well-marker",
-    html: `<div class="well-pin${selected ? " is-selected" : ""}${p.attention ? " needs-attention" : ""}" style="background:${p.color};--pulse-color:${p.color};width:${size}px;height:${size}px">${WELL_SVG}</div>`,
+    html: `<div class="${cls}" style="background:${p.color};--pulse-color:${p.color};width:${size}px;height:${size}px">${p.offshore ? OFFSHORE_SVG : WELL_SVG}</div>`,
     iconSize: [size, size],
     iconAnchor: [size / 2, size / 2],
     tooltipAnchor: [0, 0],
@@ -58,8 +71,8 @@ export function PointsMap({
         const side = p.labelSide === "left" || p.labelSide === "right" ? p.labelSide : p.lng < midLng ? "left" : "right";
         const m = L.marker([p.lat, p.lng], {
           icon: wellIcon(L, p, p.id === selectedRef.current),
-          title: `${p.name}: ${p.label}`,
-          alt: `${p.name}: ${p.label}`,
+          title: `${p.name}${p.offshore ? " (offshore)" : ""}: ${p.label}`,
+          alt: `${p.name}${p.offshore ? " (offshore)" : ""}: ${p.label}`,
           keyboard: true,
           riseOnHover: true,
         })

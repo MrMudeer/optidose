@@ -1,5 +1,5 @@
 {
-  "_note": "Illustrative data. Operators KOC and KGOC with realistic field names; gathering centres, injection points and all numbers are made up for the demo. Not real field results.",
+  "_note": "Illustrative data. Operators KOC and KGOC with realistic field names; gathering centres, injection points and all numbers are made up for the demo. Not real field results. Offshore Khafji platforms: lab samples are shipped onshore (results about every 2 weeks) and chemical costs more per litre (marine logistics).",
   "gatheringCentre": "Kuwait fields (illustrative)",
   "points": [
     {
@@ -29,7 +29,8 @@
         "separationTimeMin": 30
       },
       "region": "South & East Kuwait",
-      "product": "A"
+      "product": "A",
+      "offshore": false
     },
     {
       "id": "gc7-flowline-d",
@@ -58,7 +59,8 @@
         "separationTimeMin": 30
       },
       "region": "South & East Kuwait",
-      "product": "A"
+      "product": "A",
+      "offshore": false
     },
     {
       "id": "gc7-new-well-e",
@@ -84,7 +86,8 @@
         "separationTimeMin": 30
       },
       "region": "South & East Kuwait",
-      "product": "A"
+      "product": "A",
+      "offshore": false
     },
     {
       "id": "ahmadi-gcd-manifold-b",
@@ -113,7 +116,8 @@
       "company": "KOC (Kuwait Oil Company)",
       "oilfield": "Ahmadi",
       "region": "South & East Kuwait",
-      "product": "A"
+      "product": "A",
+      "offshore": false
     },
     {
       "id": "gc7-manifold-b",
@@ -142,7 +146,8 @@
         "separationTimeMin": 35
       },
       "region": "North Kuwait",
-      "product": "A"
+      "product": "A",
+      "offshore": false
     },
     {
       "id": "gc7-manifold-a",
@@ -171,7 +176,8 @@
         "separationTimeMin": 30
       },
       "region": "North Kuwait",
-      "product": "A"
+      "product": "A",
+      "offshore": false
     },
     {
       "id": "gc7-desalter-inlet",
@@ -200,7 +206,8 @@
         "separationTimeMin": 25
       },
       "region": "West Kuwait",
-      "product": "A"
+      "product": "A",
+      "offshore": false
     },
     {
       "id": "gc7-manifold-c",
@@ -229,7 +236,8 @@
         "separationTimeMin": 25
       },
       "region": "West Kuwait",
-      "product": "A"
+      "product": "A",
+      "offshore": false
     },
     {
       "id": "umm-gudair-gc1-header-2",
@@ -258,7 +266,8 @@
       "company": "KOC (Kuwait Oil Company)",
       "oilfield": "Umm Gudair",
       "region": "West Kuwait",
-      "product": "A"
+      "product": "A",
+      "offshore": false
     },
     {
       "id": "wafra-gcw1-manifold-a",
@@ -287,7 +296,68 @@
       "company": "KGOC (Wafra Joint Operations)",
       "oilfield": "Wafra",
       "region": "Partitioned Zone (Wafra)",
-      "product": "A"
+      "product": "A",
+      "offshore": false
+    },
+    {
+      "id": "khafji-platform-a",
+      "name": "Khafji · Platform A",
+      "band": {
+        "minppm": 26,
+        "maxppm": 32
+      },
+      "referenceFlowBblPerDay": 24000,
+      "latest": {
+        "rateLPerDay": 122.1,
+        "flowBblPerDay": 24000,
+        "bswPct": 0.26,
+        "saltPtb": 6.2,
+        "priceKdPerL": 2.7
+      },
+      "company": "KGOC (Khafji Joint Operations)",
+      "oilfield": "Khafji",
+      "typical": {
+        "inletWaterPct": 30,
+        "viscosityCp": 34,
+        "sampleTempC": 40,
+        "waterSalinityMgL": 170000,
+        "apiGravity": 28,
+        "separatorTempC": 55,
+        "separationTimeMin": 20
+      },
+      "region": "Khafji (offshore, KGOC joint operation)",
+      "product": "A",
+      "offshore": true
+    },
+    {
+      "id": "khafji-platform-b",
+      "name": "Khafji · Platform B",
+      "band": {
+        "minppm": 24,
+        "maxppm": 30
+      },
+      "referenceFlowBblPerDay": 18000,
+      "latest": {
+        "rateLPerDay": 108.7,
+        "flowBblPerDay": 18000,
+        "bswPct": 0.31,
+        "saltPtb": 7.1,
+        "priceKdPerL": 2.7
+      },
+      "company": "KGOC (Khafji Joint Operations)",
+      "oilfield": "Khafji",
+      "typical": {
+        "inletWaterPct": 36,
+        "viscosityCp": 38,
+        "sampleTempC": 40,
+        "waterSalinityMgL": 175000,
+        "apiGravity": 27,
+        "separatorTempC": 55,
+        "separationTimeMin": 20
+      },
+      "region": "Khafji (offshore, KGOC joint operation)",
+      "product": "A",
+      "offshore": true
     }
   ]
 }
