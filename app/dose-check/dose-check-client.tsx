@@ -234,14 +234,7 @@ export function DoseCheckClient() {
           aside={result ? <StatusBadge tone={STATUS_TONE[result.status]}>{STATUS_LABEL[result.status]}</StatusBadge> : null}
         >
           {isEmpty ? (
-            <EmptyOutput>
-              <div className="flex flex-col items-start gap-4">
-                <span>Enter values or load a sample to see the result.</span>
-                <Button onClick={loadSample} className="h-9 rounded-lg px-4 hover:bg-primary-hover">
-                  Load sample
-                </Button>
-              </div>
-            </EmptyOutput>
+            <EmptyOutput>Enter values or load a sample to see the result.</EmptyOutput>
           ) : !result ? (
             <EmptyOutput>Fix the highlighted inputs to see the result.</EmptyOutput>
           ) : (

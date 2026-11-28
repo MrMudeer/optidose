@@ -68,12 +68,22 @@ export default function Home() {
           unit="KD/yr"
           badge={<StatusBadge tone="neutral">Potential</StatusBadge>}
           caption={`From ${savingPoints} overdosed point${savingPoints === 1 ? "" : "s"} with quality in spec. Needs step-down trials to prove.`}
-        />
+        >
+          <ul className="space-y-1 text-xs leading-[18px] text-muted-foreground">
+            {ROWS.filter((r) => r.result.potentialSavingKdPerYear).map((r) => (
+              <li key={r.point.id}>
+                <span className="text-foreground font-medium">{r.point.name.replace(`${seed.gatheringCentre} `, "")}</span>
+                {" · "}BS&amp;W {fmtNum(r.result.quality.bsw.value, 2)} % vol (spec &lt; {fmtNum(r.result.quality.bsw.spec, 2)})
+                {" · "}salt {fmtNum(r.result.quality.salt.value, 1)} PTB (spec &lt; {fmtNum(r.result.quality.salt.spec, 1)})
+              </li>
+            ))}
+          </ul>
+        </StatCard>
         <StatCard
           label="Points overdosed"
           value={String(overdosed)}
           unit={`of ${ROWS.length}`}
-          caption="Dose above the validated band for that point."
+          caption="Classified Overdosed by Dose Check. Above-band points with poor quality show as Over-treat instead."
         >
           <div className="flex gap-1.5" aria-hidden>
             {ROWS.map((r) => (
@@ -187,7 +197,7 @@ function QualityCell({ value, level }: { value: string; level: QualityLevel }) {
     <span className="inline-flex items-center justify-end gap-2">
       <span className={cn("size-1.5 rounded-full", QUALITY_DOT[level])} aria-hidden />
       <span className={level === "off" ? "text-foreground font-medium" : undefined}>{value}</span>
-      <span className="sr-only">{QUALITY_WORD[level]}</span>
+      <span className={level === "ok" ? "sr-only" : "text-xs text-muted-foreground"}>{QUALITY_WORD[level]}</span>
     </span>
   );
 }
