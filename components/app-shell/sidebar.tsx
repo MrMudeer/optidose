@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { motion, useReducedMotion } from "motion/react";
 import { Gauge, History, LayoutDashboard, Scale, ScanText, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -72,6 +73,7 @@ function FieldSkyline() {
 /** Desktop sidebar (DESIGN.md 5.7): brand, labelled nav, oilfield linework at the foot. */
 export function Sidebar() {
   const isActive = useActive();
+  const reduce = useReducedMotion();
   return (
     <aside className="hidden lg:flex fixed inset-y-0 left-0 z-30 w-[248px] flex-col bg-[#0B1526] text-[#E6ECF5]">
       <Link href="/" className="flex items-center gap-3 px-6 h-20 shrink-0">
@@ -90,17 +92,27 @@ export function Sidebar() {
               href={href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "group relative flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium text-[#9AABC4] transition-colors duration-150 ease-out hover:bg-white/[0.05] hover:text-white focus-visible:outline-2 focus-visible:outline-[#2FD3F5]",
-                active &&
-                  "bg-white/[0.08] text-white hover:bg-white/[0.08]",
+                "group relative flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium text-[#9AABC4] transition-colors duration-150 ease-out hover:bg-white/[0.04] hover:text-white focus-visible:outline-2 focus-visible:outline-[#2FD3F5]",
+                active && "text-white hover:bg-transparent",
               )}
             >
-              <Icon
-                className={cn("size-[18px] shrink-0", active ? "text-[#2FD3F5]" : "text-[#8395B2] group-hover:text-white")}
-                strokeWidth={1.75}
-                aria-hidden
-              />
-              {label}
+              {active ? (
+                <motion.span
+                  layoutId="nav-active"
+                  className="absolute inset-0 rounded-xl bg-[linear-gradient(90deg,rgba(47,211,245,0.16),rgba(255,255,255,0.05))] ring-1 ring-[rgba(47,211,245,0.28)]"
+                  transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 500, damping: 38 }}
+                  aria-hidden
+                />
+              ) : null}
+              <span
+                className={cn(
+                  "relative flex size-7 items-center justify-center rounded-lg transition-colors duration-150",
+                  active ? "bg-[rgba(47,211,245,0.16)] text-[#2FD3F5]" : "text-[#8395B2] group-hover:text-white",
+                )}
+              >
+                <Icon className="size-[17px] shrink-0" strokeWidth={1.75} aria-hidden />
+              </span>
+              <span className="relative">{label}</span>
             </Link>
           );
         })}

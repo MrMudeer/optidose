@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Inter } from "next/font/google";
 import { BrandMark, MobileNav, Sidebar } from "@/components/app-shell/sidebar";
+import { MotionProvider } from "@/components/motion/provider";
 import "./globals.css";
 
 const inter = Inter({
@@ -20,9 +21,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${inter.variable} h-full antialiased`}>
       <body className="min-h-full bg-background text-foreground tabular-nums">
+        <MotionProvider>
         <Sidebar />
         <div className="lg:pl-[248px] flex min-h-screen flex-col">
-          <header className="sticky top-0 z-20 border-b border-border bg-white/90 backdrop-blur-md">
+          <header className="sticky top-0 z-20 border-b border-white/60 bg-white/70 backdrop-blur-xl backdrop-saturate-150 shadow-[0_1px_0_rgba(15,27,45,0.06)]">
             <div className="h-16 lg:h-20 flex items-center justify-between gap-4 px-4 sm:px-8">
               <Link href="/" className="flex items-center gap-3 lg:hidden">
                 <BrandMark className="size-8" />
@@ -51,6 +53,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             OPTIDOSE recommends; engineers approve. Nothing controls pumps.
           </footer>
         </div>
+        </MotionProvider>
       </body>
     </html>
   );

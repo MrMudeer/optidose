@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import "leaflet/dist/leaflet.css";
 import type { DivIcon, Map as LeafletMap, Marker } from "leaflet";
 
-export type MapPoint = { id: string; name: string; lat: number; lng: number; color: string; label: string };
+export type MapPoint = { id: string; name: string; lat: number; lng: number; color: string; label: string; attention?: boolean };
 
 /** Oil-well (derrick) glyph, white on the status colour. */
 const WELL_SVG = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -14,7 +14,7 @@ function wellIcon(L: typeof import("leaflet"), p: MapPoint, selected: boolean): 
   const size = selected ? 34 : 28;
   return L.divIcon({
     className: "well-marker",
-    html: `<div class="well-pin${selected ? " is-selected" : ""}" style="background:${p.color};width:${size}px;height:${size}px">${WELL_SVG}</div>`,
+    html: `<div class="well-pin${selected ? " is-selected" : ""}${p.attention ? " needs-attention" : ""}" style="background:${p.color};--pulse-color:${p.color};width:${size}px;height:${size}px">${WELL_SVG}</div>`,
     iconSize: [size, size],
     iconAnchor: [size / 2, size / 2],
     tooltipAnchor: [0, 0],

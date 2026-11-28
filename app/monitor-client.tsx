@@ -3,7 +3,9 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { ArrowRight, Loader2, Sparkles } from "lucide-react";
+import { Activity, ArrowRight, ChevronRight, CircleCheck, Loader2, OctagonAlert, Sparkles, TriangleAlert, type LucideIcon } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
+import { CountUp, LiftCard, Reveal, Skeleton, Stagger } from "@/components/motion/primitives";
 import { CartesianGrid, Line, LineChart, ReferenceLine, XAxis, YAxis } from "recharts";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ChartContainer, ChartTooltip, type ChartConfig } from "@/components/ui/chart";
@@ -24,7 +26,7 @@ import { cn } from "@/lib/utils";
 
 const PointsMap = dynamic(() => import("@/components/monitor/points-map").then((m) => m.PointsMap), {
   ssr: false,
-  loading: () => <div className="h-[440px] w-full rounded-xl bg-[#E8EAED]" aria-hidden />,
+  loading: () => <Skeleton className="h-[440px] w-full rounded-xl" />,
 });
 
 const STATUS_COLOR: Record<TrendStatus, string> = {
@@ -35,6 +37,13 @@ const STATUS_COLOR: Record<TrendStatus, string> = {
   off_spec: "#DC2626",
 };
 const ORDER: TrendStatus[] = ["off_spec", "getting_worse", "stable", "improving"];
+const STATUS_ICON: Record<TrendStatus, LucideIcon> = {
+  off_spec: OctagonAlert,
+  getting_worse: TriangleAlert,
+  stable: Activity,
+  improving: CircleCheck,
+};
+const needsAttention = (s: TrendStatus) => s === "off_spec" || s === "getting_worse";
 
 const ROWS = MONITOR_POINTS.map((m) => ({ ...m, trend: trendFor(m.history.results, DEFAULT_SPEC)! })).sort(
   (a, b) => severity(b.trend, DEFAULT_SPEC) - severity(a.trend, DEFAULT_SPEC),
@@ -51,6 +60,7 @@ export function MonitorClient() {
   const [mode, setMode] = useState<ComparisonMode>("dose_change");
   const [analysis, setAnalysis] = useState<{ key: string; source: "ai" | "rules"; text: string } | null>(null);
   const [loadingKey, setLoadingKey] = useState<string | null>(null);
+  const reduce = useReducedMotion();
 
   const sel = ROWS.find((r) => r.point.id === selectedId) ?? ROWS[0];
   const cmp = comparePeriods(sel.history.results, mode, sel.history.doseChangeDate, sel.flowBblPerDay, sel.priceKdPerL);
@@ -97,19 +107,40 @@ export function MonitorClient() {
         purpose="How every injection point is doing over the last 6 weeks of lab results. Click a point on the map to compare before and after, and get an AI analysis."
       />
 
-      <section aria-label="Status counts" className="grid gap-4 grid-cols-2 lg:grid-cols-4">
-        {ORDER.map((s) => (
-          <div key={s} className="glass rounded-2xl p-5">
-            <div className="flex items-center gap-2 text-[13px] font-medium text-muted-foreground">
-              <Dot status={s} />
-              {TREND_LABEL[s]}
-            </div>
-            <div className="mt-2 text-[32px] leading-9 font-semibold tabular-nums">
-              {counts[s]} <span className="text-sm font-medium text-muted-foreground">of {ROWS.length}</span>
-            </div>
-          </div>
-        ))}
-      </section>
+      <Stagger as="section" className="grid gap-4 grid-cols-2 lg:grid-cols-4">
+        {ORDER.map((s) => {
+          const Icon = STATUS_ICON[s];
+          const share = ROWS.length ? counts[s] / ROWS.length : 0;
+          return (
+            <LiftCard key={s} className="glass rounded-2xl p-5">
+              <div className="flex items-start justify-between gap-3">
+                <span
+                  className="flex size-10 items-center justify-center rounded-xl"
+                  style={{ background: `${STATUS_COLOR[s]}14`, color: STATUS_COLOR[s] }}
+                  aria-hidden
+                >
+                  <Icon className="size-5" strokeWidth={1.75} />
+                </span>
+                <span className="text-xs font-medium tabular-nums text-muted-foreground">{Math.round(share * 100)} % of points</span>
+              </div>
+              <div className="mt-4 text-[13px] font-medium text-muted-foreground">{TREND_LABEL[s]}</div>
+              <div className="mt-1 flex items-baseline gap-1.5 text-[34px] leading-10 font-semibold tracking-[-0.02em]">
+                <CountUp value={counts[s]} />
+                <span className="text-sm font-medium tracking-normal text-muted-foreground">of {ROWS.length}</span>
+              </div>
+              <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-surface-overlay" aria-hidden>
+                <motion.div
+                  className="h-full rounded-full"
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: 1 }}
+                  style={{ background: STATUS_COLOR[s], width: `${share * 100}%`, transformOrigin: "left" }}
+                  transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
+                />
+              </div>
+            </LiftCard>
+          );
+        })}
+      </Stagger>
 
       <div className="grid gap-6 lg:grid-cols-12 items-start">
         <div className="lg:col-span-7 space-y-6 min-w-0">
@@ -122,6 +153,7 @@ export function MonitorClient() {
                 lng: r.history.lng,
                 color: STATUS_COLOR[r.trend.status],
                 label: TREND_LABEL[r.trend.status],
+                attention: needsAttention(r.trend.status),
               }))}
               selectedId={selectedId}
               onSelect={setSelectedId}
@@ -137,38 +169,63 @@ export function MonitorClient() {
           </section>
 
           <section className="glass rounded-2xl p-6">
-            <h2 className="text-[15px] font-semibold">Needs attention</h2>
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-[15px] font-semibold">Needs attention</h2>
+              {attention.length ? (
+                <span className="inline-flex h-6 items-center rounded-full bg-[#DC2626]/10 px-2.5 text-xs font-semibold text-[#B91C1C] tabular-nums">
+                  {attention.length} point{attention.length === 1 ? "" : "s"}
+                </span>
+              ) : null}
+            </div>
             <p className="mt-1 text-xs text-muted-foreground">Off spec or getting worse, worst first. Select a point to open it.</p>
-            <ul className="mt-3 divide-y divide-border">
-              {(attention.length ? attention : ROWS).map((r) => (
-                <li key={r.point.id}>
+            <Stagger as="ul" className="mt-3 space-y-1.5" delay={0.15}>
+              {(attention.length ? attention : ROWS).map((r) => {
+                const Icon = STATUS_ICON[r.trend.status];
+                return (
+                <Reveal as="li" key={r.point.id}>
                   <button
                     type="button"
+                    aria-pressed={r.point.id === selectedId}
                     onClick={() => setSelectedId(r.point.id)}
                     className={cn(
-                      "grid w-full grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-0.5 rounded-lg px-2 py-3 text-left text-sm hover:bg-surface-raised sm:grid-cols-[auto_1fr_auto_7rem]",
-                      r.point.id === selectedId && "bg-primary-soft",
+                      "group grid w-full grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-0.5 rounded-xl border border-transparent px-3 py-3 text-left text-sm transition-colors duration-150 hover:border-border hover:bg-surface-raised sm:grid-cols-[auto_minmax(0,1fr)_auto_7rem_auto]",
+                      r.point.id === selectedId && "border-primary/25 bg-primary-soft hover:bg-primary-soft",
                     )}
                   >
-                    <Dot status={r.trend.status} />
+                    <span
+                      className="flex size-8 items-center justify-center rounded-lg"
+                      style={{ background: `${STATUS_COLOR[r.trend.status]}14`, color: STATUS_COLOR[r.trend.status] }}
+                      aria-hidden
+                    >
+                      <Icon className="size-4" strokeWidth={1.75} />
+                    </span>
                     <span className="min-w-0 font-medium">{r.point.name}</span>
                     <span
-                      className="text-right text-xs font-medium sm:order-last"
+                      className="text-right text-xs font-medium sm:order-4"
                       style={{ color: STATUS_COLOR[r.trend.status] }}
                     >
                       {TREND_LABEL[r.trend.status]}
                     </span>
-                    <span className="col-start-2 col-span-2 tabular-nums text-xs text-muted-foreground sm:col-start-auto sm:col-span-1 sm:text-sm sm:text-right">
+                    <span className="col-start-2 col-span-2 tabular-nums text-xs text-muted-foreground sm:col-start-auto sm:col-span-1 sm:text-right whitespace-nowrap">
                       BS&amp;W {fmtNum(r.trend.latest.bswPct, 2)} % · salt {fmtNum(r.trend.latest.saltPtb, 1)} PTB
                     </span>
+                    <ChevronRight className="hidden sm:block sm:order-last size-4 text-tertiary motion-safe:transition-transform motion-safe:duration-150 motion-safe:group-hover:translate-x-0.5" aria-hidden />
                   </button>
-                </li>
-              ))}
-            </ul>
+                </Reveal>
+                );
+              })}
+            </Stagger>
           </section>
         </div>
 
-        <section className="lg:col-span-5 min-w-0 glass rounded-2xl p-6 space-y-6" aria-label="Selected point">
+        <section className="lg:col-span-5 min-w-0 glass rounded-2xl p-6 overflow-hidden" aria-label="Selected point">
+          <motion.div
+            key={sel.point.id}
+            className="space-y-6"
+            initial={{ opacity: 0, x: 24 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+          >
           <div className="flex items-start justify-between gap-3">
             <div>
               <h2 className="text-[17px] font-semibold">{sel.point.name}</h2>
@@ -202,7 +259,7 @@ export function MonitorClient() {
                     );
                   }}
                 />
-                <Line dataKey="bswPct" type="linear" stroke="var(--color-bswPct)" strokeWidth={2} dot={{ r: 3 }} isAnimationActive={false} />
+                <Line dataKey="bswPct" type="linear" stroke="var(--color-bswPct)" strokeWidth={2} dot={{ r: 3 }} isAnimationActive={!reduce} animationDuration={900} animationEasing="ease-out" />
               </LineChart>
             </ChartContainer>
           </div>
@@ -259,14 +316,27 @@ export function MonitorClient() {
                 <Sparkles className="size-4 text-primary" aria-hidden />
                 AI analysis
               </h3>
-              <Button onClick={() => void analyse()} disabled={loadingKey === key} className="h-9 rounded-lg px-4 hover:bg-primary-hover">
+              <Button onClick={() => void analyse()} disabled={loadingKey === key} className="lift h-9 rounded-lg px-4 hover:bg-primary-hover">
                 {loadingKey === key ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
                 Analyse
               </Button>
             </div>
             <div aria-live="polite">
-              {shown ? (
-                <p className="text-sm leading-[22px] text-pretty">{shown.text}</p>
+              {loadingKey === key ? (
+                <div className="space-y-2" aria-label="Analysing">
+                  <Skeleton className="h-3.5 w-full" />
+                  <Skeleton className="h-3.5 w-11/12" />
+                  <Skeleton className="h-3.5 w-3/5" />
+                </div>
+              ) : shown ? (
+                <motion.p
+                  className="text-sm leading-[22px] text-pretty"
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.3 }}
+                >
+                  {shown.text}
+                </motion.p>
               ) : (
                 <p className="text-sm text-muted-foreground">
                   Click Analyse for a short read of what is happening, the likely reason and what to do next.
@@ -277,11 +347,12 @@ export function MonitorClient() {
 
           <Link
             href={`/dose-advisor?point=${encodeURIComponent(sel.point.id)}`}
-            className={cn(buttonVariants({ variant: "secondary" }), "h-10 w-full rounded-lg bg-surface-raised hover:bg-surface-overlay")}
+            className={cn(buttonVariants({ variant: "secondary" }), "lift h-10 w-full rounded-lg bg-surface-raised hover:bg-surface-overlay")}
           >
             Recommend a dose for this point
             <ArrowRight className="size-4" aria-hidden />
           </Link>
+          </motion.div>
         </section>
       </div>
     </div>
