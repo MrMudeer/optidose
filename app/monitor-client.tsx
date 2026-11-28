@@ -24,13 +24,14 @@ import { cn } from "@/lib/utils";
 
 const PointsMap = dynamic(() => import("@/components/monitor/points-map").then((m) => m.PointsMap), {
   ssr: false,
-  loading: () => <div className="h-[420px] w-full rounded-2xl bg-[#0B1526]" aria-hidden />,
+  loading: () => <div className="h-[440px] w-full rounded-xl bg-[#E8EAED]" aria-hidden />,
 });
 
 const STATUS_COLOR: Record<TrendStatus, string> = {
-  improving: "#16A34A",
+  // Deep enough for white text/icons at 4.5:1 or better.
+  improving: "#15803D",
   stable: "#2563EB",
-  getting_worse: "#D97706",
+  getting_worse: "#B45309",
   off_spec: "#DC2626",
 };
 const ORDER: TrendStatus[] = ["off_spec", "getting_worse", "stable", "improving"];
@@ -111,7 +112,7 @@ export function MonitorClient() {
       </section>
 
       <div className="grid gap-6 lg:grid-cols-12 items-start">
-        <div className="lg:col-span-7 space-y-6">
+        <div className="lg:col-span-7 space-y-6 min-w-0">
           <section className="glass rounded-2xl p-3">
             <PointsMap
               points={ROWS.map((r) => ({
@@ -145,17 +146,20 @@ export function MonitorClient() {
                     type="button"
                     onClick={() => setSelectedId(r.point.id)}
                     className={cn(
-                      "flex w-full items-center gap-3 py-3 text-left text-sm hover:bg-surface-raised rounded-lg px-2",
+                      "grid w-full grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-0.5 rounded-lg px-2 py-3 text-left text-sm hover:bg-surface-raised sm:grid-cols-[auto_1fr_auto_7rem]",
                       r.point.id === selectedId && "bg-primary-soft",
                     )}
                   >
                     <Dot status={r.trend.status} />
-                    <span className="flex-1 font-medium">{r.point.name}</span>
-                    <span className="tabular-nums text-muted-foreground">
-                      BS&amp;W {fmtNum(r.trend.latest.bswPct, 2)} % · salt {fmtNum(r.trend.latest.saltPtb, 1)} PTB
-                    </span>
-                    <span className="w-28 text-right text-xs font-medium" style={{ color: STATUS_COLOR[r.trend.status] }}>
+                    <span className="min-w-0 font-medium">{r.point.name}</span>
+                    <span
+                      className="text-right text-xs font-medium sm:order-last"
+                      style={{ color: STATUS_COLOR[r.trend.status] }}
+                    >
                       {TREND_LABEL[r.trend.status]}
+                    </span>
+                    <span className="col-start-2 col-span-2 tabular-nums text-xs text-muted-foreground sm:col-start-auto sm:col-span-1 sm:text-sm sm:text-right">
+                      BS&amp;W {fmtNum(r.trend.latest.bswPct, 2)} % · salt {fmtNum(r.trend.latest.saltPtb, 1)} PTB
                     </span>
                   </button>
                 </li>
@@ -164,7 +168,7 @@ export function MonitorClient() {
           </section>
         </div>
 
-        <section className="lg:col-span-5 glass rounded-2xl p-6 space-y-6" aria-label="Selected point">
+        <section className="lg:col-span-5 min-w-0 glass rounded-2xl p-6 space-y-6" aria-label="Selected point">
           <div className="flex items-start justify-between gap-3">
             <div>
               <h2 className="text-[17px] font-semibold">{sel.point.name}</h2>
@@ -172,7 +176,7 @@ export function MonitorClient() {
                 Last dose change {sel.history.doseChangeDate}: {sel.history.doseChangeNote}
               </p>
             </div>
-            <span className="inline-flex items-center gap-2 rounded-full px-3 h-7 text-xs font-semibold text-white" style={{ background: STATUS_COLOR[sel.trend.status] }}>
+            <span className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3 h-7 text-xs font-semibold text-white" style={{ background: STATUS_COLOR[sel.trend.status] }}>
               {TREND_LABEL[sel.trend.status]}
             </span>
           </div>

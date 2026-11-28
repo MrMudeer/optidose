@@ -11,17 +11,17 @@ const WELL_SVG = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" st
   <path d="M8 21 12 3l4 18"/><path d="M9.3 15h5.4"/><path d="M10.4 10h3.2"/><path d="M5 21h14"/></svg>`;
 
 function wellIcon(L: typeof import("leaflet"), p: MapPoint, selected: boolean): DivIcon {
-  const size = selected ? 36 : 30;
+  const size = selected ? 34 : 28;
   return L.divIcon({
     className: "well-marker",
     html: `<div class="well-pin${selected ? " is-selected" : ""}" style="background:${p.color};width:${size}px;height:${size}px">${WELL_SVG}</div>`,
     iconSize: [size, size],
     iconAnchor: [size / 2, size / 2],
-    tooltipAnchor: [size / 2, 0],
+    tooltipAnchor: [0, 0],
   });
 }
 
-/** Leaflet map with free dark tiles; one well icon per point, coloured by status, with its name always shown. */
+/** Leaflet map with free light-grey tiles; one well icon per point, coloured by status, with its name always shown. */
 export function PointsMap({
   points,
   selectedId,
@@ -48,11 +48,14 @@ export function PointsMap({
       if (cancelled || !el.current || mapRef.current) return;
       leafletRef.current = L;
       const map = L.map(el.current, { zoomControl: true, attributionControl: true, scrollWheelZoom: false });
-      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
         attribution: "Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors",
         maxZoom: 16,
       }).addTo(map);
+      // Labels go on the outer side of each icon (west half → left, east half → right) so they do not run into neighbours.
+      const midLng = (Math.min(...points.map((p) => p.lng)) + Math.max(...points.map((p) => p.lng))) / 2;
       for (const p of points) {
+        const side = p.lng < midLng ? "left" : "right";
         const m = L.marker([p.lat, p.lng], {
           icon: wellIcon(L, p, p.id === selectedRef.current),
           title: `${p.name}: ${p.label}`,
@@ -61,7 +64,12 @@ export function PointsMap({
           riseOnHover: true,
         })
           .addTo(map)
-          .bindTooltip(p.name, { permanent: true, direction: "right", offset: [4, 0], className: "well-label" })
+          .bindTooltip(p.name, {
+            permanent: true,
+            direction: side,
+            offset: side === "left" ? [-20, 0] : [20, 0],
+            className: "well-label",
+          })
           .on("click", () => onSelectRef.current(p.id))
           .on("keypress", (e) => {
             const key = (e.originalEvent as KeyboardEvent).key;
@@ -95,5 +103,5 @@ export function PointsMap({
     }
   }, [selectedId, points]);
 
-  return <div ref={el} className="h-[440px] w-full rounded-2xl overflow-hidden bg-[#0B1526]" role="region" aria-label="Map of injection points" />;
+  return <div ref={el} className="h-[440px] w-full rounded-xl overflow-hidden bg-[#E8EAED]" role="region" aria-label="Map of injection points" />;
 }
