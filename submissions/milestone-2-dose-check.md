@@ -10,7 +10,7 @@ Output: the real dose in ppm (parts per million), whether it is too much, too li
 
 **4. Steps to test (sample input):**
 1. Open the link and click **Load sample** (GC-7 Manifold B: 200 L/day, 35,000 bbl/day, water 0.12 %, salt 4 PTB, KD 2.2/L).
-2. You should see **35.9 ppm**, status **OVERDOSED**, cost **KD 160,600/year**, quality **in spec**, and a possible saving of about **KD 44,400/year**.
+2. You should see **35.94 ppm**, status **OVERDOSED**, cost **KD 160,600/year**, quality **in spec**, and a possible saving of about **KD 44,400/year**.
 3. Change the pump rate to **130**: the status turns **ON TARGET**. Or pick **GC-7 Flowline D** in the list to see **WRONG RATE FOR CURRENT FLOW**.
 
 **5. Screenshots:** `screenshots/m2-dose-check-sample.png`, `screenshots/m2-dose-check-flow-change.png`
