@@ -11,6 +11,7 @@ const nextConfig: NextConfig = {
       { source: "/sweet-spot", destination: "/dose-advisor", permanent: false },
       { source: "/step-down", destination: "/dose-advisor", permanent: false },
       { source: "/lab-reader", destination: "/", permanent: false },
+      { source: "/vendors", destination: "/cost", permanent: false },
     ];
   },
   partialPrefetching: true,
