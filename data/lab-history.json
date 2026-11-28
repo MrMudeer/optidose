@@ -4,8 +4,8 @@
   "points": [
     {
       "pointId": "gc4-manifold-a",
-      "lat": 29.1,
-      "lng": 47.7,
+      "lat": 29.05,
+      "lng": 47.62,
       "doseChangeDate": "2026-11-04",
       "doseChangeNote": "Dose kept at 45 ppm",
       "results": [
@@ -69,8 +69,8 @@
     },
     {
       "pointId": "gc7-manifold-a",
-      "lat": 29.3,
-      "lng": 47.95,
+      "lat": 29.2,
+      "lng": 47.78,
       "doseChangeDate": "2026-11-04",
       "doseChangeNote": "Dose raised 20 → 23 ppm",
       "results": [
@@ -134,8 +134,8 @@
     },
     {
       "pointId": "gc7-manifold-b",
-      "lat": 29.25,
-      "lng": 48.05,
+      "lat": 29.15,
+      "lng": 47.87,
       "doseChangeDate": "2026-11-04",
       "doseChangeNote": "Dose cut 38 → 36 ppm",
       "results": [
@@ -199,8 +199,8 @@
     },
     {
       "pointId": "gc7-manifold-c",
-      "lat": 29.2,
-      "lng": 47.85,
+      "lat": 29.25,
+      "lng": 47.68,
       "doseChangeDate": "2026-11-04",
       "doseChangeNote": "Dose cut 24 → 20.6 ppm",
       "results": [
@@ -264,8 +264,8 @@
     },
     {
       "pointId": "gc7-flowline-d",
-      "lat": 29.35,
-      "lng": 48.1,
+      "lat": 29.1,
+      "lng": 47.95,
       "doseChangeDate": "2026-11-04",
       "doseChangeNote": "Flow up 30 %, pump not re-set",
       "results": [
@@ -329,8 +329,8 @@
     },
     {
       "pointId": "gc7-desalter-inlet",
-      "lat": 29.15,
-      "lng": 48.0,
+      "lat": 29.19,
+      "lng": 47.97,
       "doseChangeDate": "2026-11-04",
       "doseChangeNote": "Dose raised 38 → 44 ppm",
       "results": [
@@ -394,8 +394,8 @@
     },
     {
       "pointId": "gc7-new-well-e",
-      "lat": 29.4,
-      "lng": 47.9,
+      "lat": 29.29,
+      "lng": 47.84,
       "doseChangeDate": "2026-11-04",
       "doseChangeNote": "Dose unchanged; new water source tied in",
       "results": [

@@ -2,11 +2,26 @@
 
 import { useEffect, useRef } from "react";
 import "leaflet/dist/leaflet.css";
-import type { CircleMarker, Map as LeafletMap } from "leaflet";
+import type { DivIcon, Map as LeafletMap, Marker } from "leaflet";
 
 export type MapPoint = { id: string; name: string; lat: number; lng: number; color: string; label: string };
 
-/** Leaflet map with free dark tiles; one coloured circle marker per point. Loaded only in the browser. */
+/** Oil-well (derrick) glyph, white on the status colour. */
+const WELL_SVG = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M8 21 12 3l4 18"/><path d="M9.3 15h5.4"/><path d="M10.4 10h3.2"/><path d="M5 21h14"/></svg>`;
+
+function wellIcon(L: typeof import("leaflet"), p: MapPoint, selected: boolean): DivIcon {
+  const size = selected ? 36 : 30;
+  return L.divIcon({
+    className: "well-marker",
+    html: `<div class="well-pin${selected ? " is-selected" : ""}" style="background:${p.color};width:${size}px;height:${size}px">${WELL_SVG}</div>`,
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
+    tooltipAnchor: [size / 2, 0],
+  });
+}
+
+/** Leaflet map with free dark tiles; one well icon per point, coloured by status, with its name always shown. */
 export function PointsMap({
   points,
   selectedId,
@@ -18,53 +33,67 @@ export function PointsMap({
 }) {
   const el = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LeafletMap | null>(null);
-  const markers = useRef<Map<string, CircleMarker>>(new Map());
+  const leafletRef = useRef<typeof import("leaflet") | null>(null);
+  const markers = useRef<Map<string, Marker>>(new Map());
   const onSelectRef = useRef(onSelect);
+  const selectedRef = useRef(selectedId);
   useEffect(() => {
     onSelectRef.current = onSelect;
   }, [onSelect]);
 
   useEffect(() => {
     let cancelled = false;
+    const markerMap = markers.current;
     void import("leaflet").then((L) => {
       if (cancelled || !el.current || mapRef.current) return;
+      leafletRef.current = L;
       const map = L.map(el.current, { zoomControl: true, attributionControl: true, scrollWheelZoom: false });
       L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
         attribution: "Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors",
         maxZoom: 16,
       }).addTo(map);
       for (const p of points) {
-        const m = L.circleMarker([p.lat, p.lng], {
-          radius: 10,
-          color: "#FFFFFF",
-          weight: 2,
-          fillColor: p.color,
-          fillOpacity: 0.95,
+        const m = L.marker([p.lat, p.lng], {
+          icon: wellIcon(L, p, p.id === selectedRef.current),
+          title: `${p.name}: ${p.label}`,
+          alt: `${p.name}: ${p.label}`,
+          keyboard: true,
+          riseOnHover: true,
         })
           .addTo(map)
-          .bindTooltip(`${p.name} · ${p.label}`, { direction: "top", offset: [0, -8] })
-          .on("click", () => onSelectRef.current(p.id));
-        markers.current.set(p.id, m);
+          .bindTooltip(p.name, { permanent: true, direction: "right", offset: [4, 0], className: "well-label" })
+          .on("click", () => onSelectRef.current(p.id))
+          .on("keypress", (e) => {
+            const key = (e.originalEvent as KeyboardEvent).key;
+            if (key === "Enter" || key === " ") onSelectRef.current(p.id);
+          });
+        if (p.id === selectedRef.current) m.setZIndexOffset(1000);
+        markerMap.set(p.id, m);
       }
-      map.fitBounds(L.latLngBounds(points.map((p) => [p.lat, p.lng] as [number, number])).pad(0.3));
+      map.fitBounds(L.latLngBounds(points.map((p) => [p.lat, p.lng] as [number, number])).pad(0.35));
       mapRef.current = map;
     });
     return () => {
       cancelled = true;
       mapRef.current?.remove();
       mapRef.current = null;
-      markers.current.clear();
+      markerMap.clear();
     };
     // points are static seed data; build the map once
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
-    for (const [id, m] of markers.current) {
-      m.setStyle({ radius: id === selectedId ? 14 : 10, weight: id === selectedId ? 4 : 2 });
-      if (id === selectedId) m.bringToFront();
+    selectedRef.current = selectedId;
+    const L = leafletRef.current;
+    if (!L) return;
+    for (const p of points) {
+      const m = markers.current.get(p.id);
+      if (!m) continue;
+      m.setIcon(wellIcon(L, p, p.id === selectedId));
+      m.setZIndexOffset(p.id === selectedId ? 1000 : 0);
     }
-  }, [selectedId]);
+  }, [selectedId, points]);
 
-  return <div ref={el} className="h-[420px] w-full rounded-2xl overflow-hidden bg-[#0B1526]" role="region" aria-label="Map of injection points" />;
+  return <div ref={el} className="h-[440px] w-full rounded-2xl overflow-hidden bg-[#0B1526]" role="region" aria-label="Map of injection points" />;
 }
