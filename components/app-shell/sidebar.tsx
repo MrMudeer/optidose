@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 type Item = { href: string; label: string; icon: LucideIcon };
 
 const ITEMS: Item[] = [
-  { href: "/", label: "Overview", icon: LayoutDashboard },
+  { href: "/", label: "Performance Monitor", icon: LayoutDashboard },
   { href: "/dose-advisor", label: "Dose Advisor", icon: Gauge },
   { href: "/sweet-spot", label: "Sweet Spot", icon: Crosshair },
   { href: "/step-down", label: "Step-Down Plan", icon: TrendingDown },
