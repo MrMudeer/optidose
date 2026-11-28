@@ -28,6 +28,12 @@ export type KpiCounterProps = React.ComponentProps<"div"> & {
   value: number;
   /** Small text after the number, e.g. "of 7". */
   suffix?: string;
+  /** Small text before the number, e.g. "KD". */
+  prefix?: string;
+  /** One quiet line under the figure. */
+  hint?: React.ReactNode;
+  /** Shown top right instead of the caption, e.g. a confidence badge. */
+  badge?: React.ReactNode;
   decimals?: number;
   icon?: React.ReactNode;
   /** Status colour for the icon tile and the progress bar. */
@@ -45,6 +51,9 @@ export function KpiCounter({
   label,
   value,
   suffix,
+  prefix,
+  hint,
+  badge,
   decimals = 0,
   icon,
   accent = "var(--primary)",
@@ -105,16 +114,18 @@ export function KpiCounter({
             {icon}
           </span>
         ) : null}
-        {caption ? <span className="text-xs font-medium tabular-nums text-muted-foreground">{caption}</span> : null}
+        {badge ?? (caption ? <span className="text-xs font-medium tabular-nums text-muted-foreground">{caption}</span> : null)}
       </div>
       <span className="mt-4 text-[13px] font-medium text-muted-foreground">{label}</span>
-      <span className="mt-1 flex items-baseline gap-1.5 text-[34px] font-semibold leading-10 tracking-[-0.02em]">
+      <span className="mt-1 flex flex-wrap items-baseline gap-x-1.5 text-[28px] font-semibold leading-9 tracking-[-0.02em]">
+        {prefix ? <span className="text-sm font-medium tracking-normal text-muted-foreground">{prefix}</span> : null}
         <motion.span className="tabular-nums" aria-hidden>
           {shown}
         </motion.span>
         <span className="sr-only">{fmt.format(value)}</span>
         {suffix ? <span className="text-sm font-medium tracking-normal text-muted-foreground">{suffix}</span> : null}
       </span>
+      {hint ? <p className="mt-2 text-xs leading-[18px] text-muted-foreground text-pretty">{hint}</p> : null}
       {safe !== undefined ? (
         <span
           role="progressbar"
