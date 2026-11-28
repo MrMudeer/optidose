@@ -10,9 +10,9 @@ type Item = { href: string; label: string; icon: LucideIcon };
 const ITEMS: Item[] = [
   { href: "/", label: "Overview", icon: LayoutDashboard },
   { href: "/dose-check", label: "Dose Check", icon: Gauge },
-  { href: "/sweet-spot", label: "Sweet Spot", icon: Crosshair },
-  { href: "/vendors", label: "Vendors", icon: Scale },
-  { href: "/lab-reader", label: "Lab Reader", icon: ScanText },
+  { href: "/sweet-spot", label: "Sweet-Spot Finder", icon: Crosshair },
+  { href: "/vendors", label: "Vendor Comparison", icon: Scale },
+  { href: "/lab-reader", label: "Lab Reader (AI)", icon: ScanText },
 ];
 
 function useActive() {
@@ -20,47 +20,106 @@ function useActive() {
   return (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 }
 
-/** Slim icon rail on desktop (DESIGN.md 5.7). */
-export function Sidebar() {
-  const isActive = useActive();
+export function BrandMark({ className }: { className?: string }) {
   return (
-    <nav
-      aria-label="Main"
-      className="hidden md:flex fixed inset-y-0 left-0 z-30 w-[84px] flex-col items-center gap-1 bg-card pt-[76px] pb-6"
+    <span
+      className={cn(
+        "flex size-9 items-center justify-center rounded-xl bg-[#0E7490] text-white",
+        className,
+      )}
+      aria-hidden
     >
-      {ITEMS.map(({ href, label, icon: Icon }) => {
-        const active = isActive(href);
-        return (
-          <Link
-            key={href}
-            href={href}
-            aria-current={active ? "page" : undefined}
-            className={cn(
-              "group flex w-[72px] flex-col items-center gap-1.5 rounded-xl py-2.5 text-xs font-medium text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary",
-              active && "text-foreground",
-            )}
-          >
-            <span
-              className={cn(
-                "flex size-10 items-center justify-center rounded-lg transition-colors duration-150 ease-out group-hover:bg-surface-raised",
-                active && "bg-primary-soft text-primary-hover group-hover:bg-primary-soft",
-              )}
-            >
-              <Icon className="size-5" strokeWidth={1.75} aria-hidden />
-            </span>
-            <span className="leading-4 text-center">{label}</span>
-          </Link>
-        );
-      })}
-    </nav>
+      <svg viewBox="0 0 16 16" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth="1.5">
+        <path d="M8 1.75c2.5 3 4.25 5.4 4.25 7.75a4.25 4.25 0 0 1-8.5 0C3.75 7.15 5.5 4.75 8 1.75Z" />
+        <path d="M6 10.25a2 2 0 0 0 2 2" strokeLinecap="round" />
+      </svg>
+    </span>
   );
 }
 
-/** Below md: the same items as a horizontal tab row under the top bar. */
+/** Line-art oilfield skyline (pump jack, tanks, flare stack) drawn as crisp geometry. */
+function FieldSkyline() {
+  return (
+    <svg viewBox="0 0 240 120" className="w-full text-[#2FD3F5]" fill="none" stroke="currentColor" strokeWidth="1.25" aria-hidden>
+      <defs>
+        <linearGradient id="sky-fade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="currentColor" stopOpacity="0" />
+          <stop offset="1" stopColor="currentColor" stopOpacity="0.12" />
+        </linearGradient>
+      </defs>
+      <rect x="0" y="60" width="240" height="60" fill="url(#sky-fade)" stroke="none" />
+      <g opacity="0.35" strokeLinejoin="round" strokeLinecap="round">
+        {/* pump jack */}
+        <path d="M30 112 L52 62 L74 112" />
+        <path d="M18 70 L96 52" />
+        <path d="M96 52 q10 -2 10 10 v8" />
+        <path d="M100 70 v42" />
+        <circle cx="52" cy="62" r="3" />
+        <rect x="14" y="66" width="10" height="12" rx="2" />
+        {/* tanks */}
+        <rect x="132" y="78" width="30" height="34" rx="3" />
+        <path d="M132 86 h30 M132 96 h30" opacity="0.6" />
+        <rect x="166" y="88" width="22" height="24" rx="3" />
+        {/* flare stack */}
+        <path d="M210 112 V44 M206 112 l4 -68 l4 68" />
+        <path d="M210 40 q-4 -8 0 -14 q4 6 0 14" />
+        <path d="M0 112.5 H240" opacity="0.8" />
+      </g>
+    </svg>
+  );
+}
+
+/** Desktop sidebar (DESIGN.md 5.7): brand, labelled nav, oilfield linework at the foot. */
+export function Sidebar() {
+  const isActive = useActive();
+  return (
+    <aside className="hidden lg:flex fixed inset-y-0 left-0 z-30 w-[248px] flex-col bg-[#0B1526] text-[#E6ECF5]">
+      <Link href="/" className="flex items-center gap-3 px-6 h-20 shrink-0">
+        <BrandMark />
+        <span className="leading-tight">
+          <span className="block text-[17px] font-semibold tracking-[0.04em]">OPTIDOSE</span>
+          <span className="block text-xs text-[#9AABC4]">Demulsifier optimisation</span>
+        </span>
+      </Link>
+      <nav aria-label="Main" className="flex flex-col gap-1 px-3 pt-4">
+        {ITEMS.map(({ href, label, icon: Icon }) => {
+          const active = isActive(href);
+          return (
+            <Link
+              key={href}
+              href={href}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "group relative flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium text-[#9AABC4] transition-colors duration-150 ease-out hover:bg-white/[0.05] hover:text-white focus-visible:outline-2 focus-visible:outline-[#2FD3F5]",
+                active &&
+                  "bg-white/[0.08] text-white hover:bg-white/[0.08]",
+              )}
+            >
+              <Icon
+                className={cn("size-[18px] shrink-0", active ? "text-[#2FD3F5]" : "text-[#8395B2] group-hover:text-white")}
+                strokeWidth={1.75}
+                aria-hidden
+              />
+              {label}
+            </Link>
+          );
+        })}
+      </nav>
+      <div className="mt-auto">
+        <p className="px-6 pb-3 text-xs leading-[18px] text-[#8395B2]">
+          Lab results only. OPTIDOSE recommends; engineers approve.
+        </p>
+        <FieldSkyline />
+      </div>
+    </aside>
+  );
+}
+
+/** Below lg: brand + the same items as a horizontal tab row. */
 export function MobileNav() {
   const isActive = useActive();
   return (
-    <nav aria-label="Main" className="md:hidden flex gap-1 overflow-x-auto [scrollbar-width:none] px-4 pb-3 bg-background">
+    <nav aria-label="Main" className="lg:hidden flex gap-1 overflow-x-auto [scrollbar-width:none] px-4 pb-3">
       {ITEMS.map(({ href, label, icon: Icon }) => {
         const active = isActive(href);
         return (
@@ -70,10 +129,10 @@ export function MobileNav() {
             aria-current={active ? "page" : undefined}
             className={cn(
               "flex shrink-0 items-center gap-2 rounded-lg px-3 h-10 text-sm font-medium text-muted-foreground",
-              active && "bg-primary-soft text-foreground",
+              active && "bg-primary-soft text-foreground ring-1 ring-primary/20",
             )}
           >
-            <Icon className="size-4" strokeWidth={1.75} aria-hidden />
+            <Icon className={cn("size-4", active && "text-primary")} strokeWidth={1.75} aria-hidden />
             {label}
           </Link>
         );

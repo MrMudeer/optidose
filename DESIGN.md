@@ -1,7 +1,7 @@
 ---
 name: OPTIDOSE Analytics
 colors:
-  background: '#0A1220'
+  background: '#070D18'
   surface: '#0F1A2C'
   surface-raised: '#15233A'
   surface-overlay: '#1B2B45'
@@ -11,13 +11,13 @@ colors:
   text-primary: '#E6ECF5'
   text-secondary: '#9AABC4'
   text-tertiary: '#8395B2'
-  primary: '#4C8DFF'
-  primary-hover: '#6BA1FF'
+  primary: '#2FD3F5'
+  primary-hover: '#6FE3FA'
   primary-pressed: '#4482F0'
-  on-primary: '#08101D'
-  primary-soft: 'rgba(76, 141, 255, 0.14)'
-  chart-1: '#4C8DFF'
-  chart-2: '#8DB8FF'
+  on-primary: '#04121C'
+  primary-soft: 'rgba(47, 211, 245, 0.12)'
+  chart-1: '#2FD3F5'
+  chart-2: '#4C8DFF'
   chart-3: '#3F6FD1'
   chart-4: '#BFD6FF'
   chart-5: '#7A8BA8'
@@ -55,6 +55,17 @@ spacing:
 ---
 
 # Design System: OPTIDOSE Analytics
+
+> **Update (Nov 2026): light content, dark sidebar.** The content area is **white** (`#FFFFFF`) with
+> navy text (`#0F1B2D`, secondary `#556479`). Cards are white with a 1px `#E3E8EF` border and a very
+> soft shadow (`.glass` in `globals.css`); inner wells use `#F5F7FA`. The accent is **deep cyan
+> `#0E7490`** (white text on it), with bright cyan `#2FD3F5` used only inside the dark navy sidebar
+> (`#0B1526`). Status colours are darkened for white: on target `#15803D`, overdosed `#DC2626`,
+> underdosed `#C2410C`, over-treat `#7C3AED`, neutral `#64748B`. **No neon glows**, no glowing text.
+> The shell is a 248px labelled sidebar with a faint line-art oilfield skyline at its foot; the
+> overview leads with icon-tile KPI cards, an attention banner built only from computed Dose Check
+> results, and an injection-points table with a point detail panel (an interactive map comes later).
+> Where this note and the sections below disagree on colour, glow or surfaces, this note wins.
 
 This file is the source of truth for colour, type, spacing and components. Do not invent new styles.
 The direction replaces the earlier amber "control room" look. `app/globals.css` and `app/layout.tsx`

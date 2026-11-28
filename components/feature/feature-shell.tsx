@@ -51,7 +51,7 @@ export function Panel({
   aside?: ReactNode;
 }) {
   return (
-    <section className={cn("rounded-xl bg-card p-6", className)}>
+    <section className={cn("glass glass-edge rounded-2xl p-6", className)}>
       <header className="mb-6 flex items-center justify-between gap-3 min-h-8">
         <h2 className="text-[15px] font-semibold leading-[22px] tracking-[-0.005em]">{title}</h2>
         {aside}
@@ -169,7 +169,7 @@ export function StatCard({
   className?: string;
 }) {
   return (
-    <section className={cn("flex flex-col rounded-xl bg-card p-6 min-w-0", className)}>
+    <section className={cn("glass rounded-2xl p-6 min-w-0 flex flex-col overflow-hidden", className)}>
       <div className="flex items-start justify-between gap-3 min-h-6">
         <h2 className="text-[13px] font-medium leading-6 text-muted-foreground">{label}</h2>
         {badge}

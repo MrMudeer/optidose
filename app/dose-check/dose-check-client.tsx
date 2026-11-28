@@ -195,7 +195,7 @@ export function DoseCheckClient() {
             </FieldGroup>
 
             <FieldGroup title="Latest lab results">
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-4 sm:grid-cols-2 items-end">
                 <NumberField
                   label="Outlet BS&W (water & sediment)"
                   unit="% vol"
