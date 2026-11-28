@@ -1,234 +1,296 @@
 ---
-name: OPTIDOSE Control Room
+name: OPTIDOSE Analytics
 colors:
-  background: '#0B0F14'
-  on-background: '#E6EDF3'
-  surface: '#0B0F14'
-  surface-container-lowest: '#080B0F'
-  surface-container-low: '#111821'
-  surface-container: '#111821'
-  surface-container-high: '#18212C'
-  surface-container-highest: '#243140'
-  on-surface: '#E6EDF3'
-  on-surface-variant: '#8B9AAB'
-  outline: '#8B9AAB'
-  outline-variant: '#243140'
-  primary: '#F5A524'
-  on-primary: '#0B0F14'
-  primary-container: '#F5A524'
-  on-primary-container: '#0B0F14'
-  secondary: '#39C5CF'
-  on-secondary: '#0B0F14'
-  tertiary: '#3FB950'
-  on-tertiary: '#0B0F14'
-  warning: '#D29922'
-  error: '#F85149'
-  on-error: '#0B0F14'
-  chart-1: '#39C5CF'
-  chart-2: '#F5A524'
-  chart-3: '#A371F7'
-  chart-4: '#3FB950'
-  chart-5: '#8B9AAB'
+  background: '#0A1220'
+  surface: '#0F1A2C'
+  surface-raised: '#15233A'
+  surface-overlay: '#1B2B45'
+  hairline: '#1E2D45'
+  hairline-strong: '#2A3D5C'
+  input-border: '#5A6F91'
+  text-primary: '#E6ECF5'
+  text-secondary: '#9AABC4'
+  text-tertiary: '#8395B2'
+  primary: '#4C8DFF'
+  primary-hover: '#6BA1FF'
+  primary-pressed: '#4482F0'
+  on-primary: '#08101D'
+  primary-soft: 'rgba(76, 141, 255, 0.14)'
+  chart-1: '#4C8DFF'
+  chart-2: '#8DB8FF'
+  chart-3: '#3F6FD1'
+  chart-4: '#BFD6FF'
+  chart-5: '#7A8BA8'
+  chart-grid: 'rgba(154, 171, 196, 0.08)'
+  chart-spec: '#C9D4E5'
+  status-on-target: '#4FC08D'
+  status-overdosed: '#EF6F6C'
+  status-underdosed: '#F39A4E'
+  status-overtreat: '#A98BF5'
+  status-neutral: '#8395B2'
 typography:
-  page-title:
-    fontFamily: IBM Plex Sans
-    fontSize: 20px
-    fontWeight: '600'
-    lineHeight: 28px
-    letterSpacing: -0.01em
-  panel-title:
-    fontFamily: IBM Plex Mono
-    fontSize: 13px
-    fontWeight: '600'
-    lineHeight: 18px
-    letterSpacing: 0.06em
-  body:
-    fontFamily: IBM Plex Sans
-    fontSize: 14px
-    fontWeight: '400'
-    lineHeight: 22px
-    letterSpacing: '0'
-  label:
-    fontFamily: IBM Plex Mono
-    fontSize: 12px
-    fontWeight: '500'
-    lineHeight: 16px
-    letterSpacing: 0.04em
-  badge:
-    fontFamily: IBM Plex Mono
-    fontSize: 11px
-    fontWeight: '600'
-    lineHeight: 14px
-    letterSpacing: 0.06em
-  key-figure:
-    fontFamily: IBM Plex Mono
-    fontSize: 28px
-    fontWeight: '500'
-    lineHeight: 32px
-    letterSpacing: -0.01em
-  hero-figure:
-    fontFamily: IBM Plex Mono
-    fontSize: 36px
-    fontWeight: '500'
-    lineHeight: 40px
-    letterSpacing: -0.02em
+  fontFamily: Inter
+  hero-figure:  { fontSize: 44px, lineHeight: 48px, fontWeight: '600', letterSpacing: -0.02em, numeric: tabular-nums }
+  kpi-figure:   { fontSize: 32px, lineHeight: 36px, fontWeight: '600', letterSpacing: -0.02em, numeric: tabular-nums }
+  metric:       { fontSize: 20px, lineHeight: 28px, fontWeight: '500', letterSpacing: -0.01em, numeric: tabular-nums }
+  page-title:   { fontSize: 24px, lineHeight: 32px, fontWeight: '600', letterSpacing: -0.015em }
+  section-title:{ fontSize: 15px, lineHeight: 22px, fontWeight: '600', letterSpacing: -0.005em }
+  body:         { fontSize: 14px, lineHeight: 22px, fontWeight: '400' }
+  label:        { fontSize: 13px, lineHeight: 18px, fontWeight: '500' }
+  caption:      { fontSize: 12px, lineHeight: 16px, fontWeight: '400' }
+  unit:         { fontSize: 14px, lineHeight: 20px, fontWeight: '500' }
+  badge:        { fontSize: 12px, lineHeight: 16px, fontWeight: '500' }
 rounded:
-  DEFAULT: 4px
+  card: 12px
+  control: 8px
+  badge: 999px
 spacing:
   unit: 4px
-  panel-padding: 16px
-  gap: 16px
-  table-row: 32px
+  card-padding: 24px
+  card-gap: 24px
+  section-gap: 40px
+  field-gap: 16px
+  table-row: 44px
   max-width: 1280px
 ---
 
-# Design System: OPTIDOSE Control Room
-**Stitch project:** 9514944885575410449 (screens: "Gathering Centre GC-7" dashboard, "Dose Check Console" feature page)
+# Design System: OPTIDOSE Analytics
 
-This file is the source of truth for colour, type, spacing and layout. Do not invent new styles.
-Tokens above match `app/globals.css`. Stitch's rendering used a near-equivalent Material palette;
-where they differ, the values in this file win.
+This file is the source of truth for colour, type, spacing and components. Do not invent new styles.
+The direction replaces the earlier amber "control room" look. `app/globals.css` and `app/layout.tsx`
+still hold the old tokens and fonts; they get updated to the values here when UI work starts.
 
-## 1. Visual Theme & Atmosphere
-A dark, serious control-room console for oil-field engineers. Near-black blue-grey surfaces, hairline
-borders and a single amber accent make it feel like plant instrumentation, not a marketing site.
-It is dense on purpose: many small labelled panels, uppercase mono labels and large mono numbers
-that you can read at a glance.
+## 1. Direction
+Modern, intelligent and sophisticated: the feel of high-end enterprise analytics and engineering
+software, not a plant console.
 
-Numbers are the hero. Every figure is mono with tabular digits, the unit sits beside it in smaller
-muted text, and its status (in spec, overdosed, etc.) is always spelled out as a text badge. Colour
-backs up meaning but never carries it alone. The mood is calm and exact: no gradients, glows or
-decorative imagery.
+- **Minimal, not empty.** Few elements per screen, but each one is rich and purposeful: a KPI card
+  carries its figure, unit, spec comparison and a status, not just a number.
+- **Technical, not old-fashioned.** No heavy borders and no cluttered grids. Structure comes from
+  spacing, surface tone and alignment. Hairlines are used only where they separate data.
+- **Calm and easy on the eyes.** Dark navy, never pure black. Soft white text, never pure white.
+  Generous spacing and soft contrast.
+- **Structured and precise.** Clear hierarchy, aligned grids, every number exact and paired with
+  its unit.
+- **Colour has jobs.** Blue means action or highlight. Status colours mean status and nothing
+  else. Everything else is navy and blue-grey.
 
-## 2. Color Palette & Roles
-### Primary Foundation
-- **Control-room black** `#0B0F14`: page background.
-- **Panel slate** `#111821`: cards and panels.
-- **Raised slate** `#18212C`: table headers, inputs, inner key-figure wells, hover.
-- **Hairline steel** `#243140`: every 1px border and divider.
+## 2. Colour tokens
 
-### Accent & Interactive
-- **Signal amber** `#F5A524`: primary buttons, active nav underline, the headline saving figure, the
-  recommended-dose line on charts, the "Illustrative data" banner. Text on amber is `#0B0F14`.
-- **Instrument cyan** `#39C5CF`: links, the first chart series, "suspected" status.
+### Surfaces
+| Token | Value | Use |
+|---|---|---|
+| `background` | `#0A1220` | Page background (dark navy) |
+| `surface` | `#0F1A2C` | Cards and panels |
+| `surface-raised` | `#15233A` | Inputs, inner wells, table-row hover, the secondary button |
+| `surface-overlay` | `#1B2B45` | Popovers, tooltips, menus |
+| `hairline` | `#1E2D45` | Table row dividers, divider lines inside a card |
+| `hairline-strong` | `#2A3D5C` | Decorative outlines only (never the only edge of a control) |
+| `input-border` | `#5A6F91` | Input borders (3:1 against the input fill, WCAG 1.4.11) |
 
-### Typography & Text Hierarchy
-- **Console white** `#E6EDF3`: main text and figures.
-- **Muted steel** `#8B9AAB`: labels, units, captions, table headers.
+Cards have **no border and no shadow**: the tone step from `background` to `surface` is enough.
 
-### Functional States
-- **OK green** `#3FB950`: in spec, on target, achieved saving.
-- **Caution amber** `#D29922`: near limit, low confidence.
-- **Alarm red** `#F85149`: out of spec, overdosed, underdosed, spec lines on charts (dashed).
-- Chart series order: cyan, amber, violet `#A371F7`, green.
+### Text
+| Token | Value | Use |
+|---|---|---|
+| `text-primary` | `#E6ECF5` | Figures, titles, body (soft white) |
+| `text-secondary` | `#9AABC4` | Labels, units, captions, table headers (blue-grey) |
+| `text-tertiary` | `#8395B2` | Axis ticks, helper text, footer. Passes 4.5:1 on every surface up to `surface-overlay`; still never for anything you must read to act |
 
-## 3. Typography Rules
-### Hierarchy & Weights
-- **Sans: IBM Plex Sans** (400/500/600) for titles, body and point names. Technical and humanist.
-- **Mono: IBM Plex Mono** (400/500/600) for every number, unit, label, badge and nav item. Always `tabular-nums`.
-- Page title 20px/600 sans. Panel titles 13px/600 mono, uppercase, tracking 0.06em.
-- Key figures 28px mono 500; the one hero figure per page (headline saving) 36px.
-- Body 14px. Labels 12px mono uppercase muted. Badges 11px mono 600 uppercase.
-- **Minimum size 11px.** Stitch used 9–10px captions; bump those to 11px in the app.
+### Accent (one blue)
+| Token | Value | Use |
+|---|---|---|
+| `primary` | `#4C8DFF` | Primary buttons, links, active nav, focus ring, the main chart series, the recommended dose |
+| `primary-hover` / `primary-pressed` | `#6BA1FF` / `#4482F0` | Button states (both keep `on-primary` text above 4.5:1) |
+| `on-primary` | `#08101D` | Text on a blue fill |
+| `primary-soft` | `rgba(76,141,255,0.14)` | The sweet-spot band, selected row, the Illustrative data banner |
 
-### Spacing Principles
-- The unit follows the figure on the same baseline, one size smaller and muted (`42.1 ppm`).
-- Uppercase is only for mono labels, badges and nav. Sentences stay sentence case.
+### Chart blues
+`chart-1 #4C8DFF` (main series) · `chart-2 #8DB8FF` (second) · `chart-3 #3F6FD1` (third) ·
+`chart-4 #BFD6FF` (fourth) · `chart-5 #7A8BA8` (baseline / "before", neutral).
+Every series and meaningful mark keeps at least 3:1 against `surface` and inside the sweet-spot band.
+Gridlines `chart-grid rgba(154,171,196,0.08)`. Spec limit line `chart-spec #C9D4E5`.
 
-## 4. Component Stylings
-### Buttons
-- Radius 4px. Primary: amber fill, dark text, mono uppercase 12px/600, tracking 0.06em. Hover: slightly lighter amber.
-- Secondary/ghost: raised slate fill or transparent, 1px hairline border, console-white text.
-- "Load sample" is a primary button in the page title row, top right, on every feature page.
+### Status (sparingly, status only)
+| Token | Value | Status |
+|---|---|---|
+| `status-on-target` | `#4FC08D` | On target, In spec |
+| `status-overdosed` | `#EF6F6C` | Overdosed, Off spec |
+| `status-underdosed` | `#F39A4E` | Underdosed |
+| `status-overtreat` | `#A98BF5` | Over-treat (right side of the U-curve) |
+| `status-neutral` | `#8395B2` | No data, Near limit, Pending |
 
-### Cards & Panels
-- Panel slate, 1px hairline border, radius 4px, 16px padding, **no shadows**.
-- Panel header: mono uppercase title (with an optional small icon) and a 1px divider underneath.
-- Key-figure tiles: raised slate well, small mono label on top, big mono number + unit, 1-line caption.
-  An optional 2px left border in the status colour.
+Rules: a status colour shows up only in a status badge, a status dot, or a meter fill that shows
+that status. Never use one for decoration, headings, buttons or chart series. Colour never carries
+meaning alone: the status word is always written out.
 
-### Navigation
-- Full-width amber **ILLUSTRATIVE DATA** banner, 28px, mono uppercase 11px, dark text. Always visible.
-- Header: wordmark "OPTIDOSE" (sans 600, letter-spaced) with a small amber dot. Nav on the right:
-  Dashboard, Dose Check, Sweet Spot, Vendors, Lab Reader. Mono uppercase 12px muted. The active item is
-  console white with a 2px amber underline.
+## 3. Typography
+- **One family: Inter** (via `next/font/google`, weights 400/500/600). No monospace.
+- **All numbers use `font-variant-numeric: tabular-nums`** (Tailwind `tabular-nums`) so columns
+  and changing figures line up.
+- **Hero figure** 44/48, 600, tracking -0.02em: at most one per screen (KD/year saving).
+- **KPI figure** 32/36, 600: KPI cards (ppm, BS&W, salt, cost per 1,000 bbl).
+- **Metric** 20/28, 500: figures in output panels and card wells.
+- **Page title** 24/32, 600. **Section/card title** 15/22, 600. **Body** 14/22.
+  **Label** 13/18, 500, `text-secondary`. **Caption** 12/16, `text-secondary`.
+- **Sentence case everywhere.** No uppercase labels, no letter-spaced headings.
+- **Units:** the unit follows the figure on the same baseline, in `unit` style (14px, 500,
+  `text-secondary`), with a thin gap: `42.1 ppm`, `0.31 % vol`, `48,600 KD/yr`.
+- **Precision:** ppm to 1 decimal, BS&W to 2 decimals (% vol), salt to 1 decimal (PTB), KD with
+  thousands separators and no decimals. A spec comparison is written next to the value:
+  `0.31 % vol` · `spec < 0.50`.
+- Minimum text size 12px.
 
-### Inputs & Forms
-- Raised slate fill, 1px hairline border, radius 4px, mono 14px value. The unit sits inside the field on
-  the right as a small mono uppercase tag (`L/DAY`, `BBL/DAY`, `%`, `KD/L`).
-- Label above: mono uppercase 12px muted. Focus: 1px amber ring.
-- Group related fields in a two-column grid. Spec limits go in their own inset sub-panel.
-- Show the formula in a small inset note with a 2px amber left border.
+## 4. Spacing and layout
+- 4px base unit. Card padding 24px. Gap between cards 24px. Gap between page sections 40px.
+  Gap between form fields 16px. Label to field 8px.
+- Max content width 1280px, centred, 32px side padding (16px on mobile). 12-column grid.
+- Left-align everything. Numbers right-aligned in tables. Edges of cards in a row line up exactly.
+- Radius: cards 12px, inputs and buttons 8px, badges fully rounded.
+- No shadows on cards. Popovers and tooltips may use one soft shadow: `0 8px 24px rgba(3,8,18,0.45)`.
+- Motion: 150ms ease-out on hover and focus only. No count-up figures, no pulsing, no glows,
+  no gradients.
 
-### Status Badges
-- Outlined, transparent fill, 1px border and text in the status colour, mono 11px uppercase, radius 4px.
-- Labels: ON TARGET (green), OVERDOSED (red), UNDERDOSED (red), SUSPECTED (cyan), NO DATA (muted), IN SPEC (green), NEAR LIMIT (caution).
+## 5. Components
+Picked from 21st.dev and restyled to the tokens above. We take the structure, not the original
+colours, fonts or animation. Build them on shadcn/ui primitives (Card, Badge, Table, Input, Button,
+shadcn charts).
 
-### Injection-Point Card (dashboard)
-- 2px top border in the status colour. Header: mono point ID in amber, point name in sans, product name
-  muted below, status badge on the right.
-- Inset well with two halves: CURRENT DOSE | RECOMMENDED (both mono ppm), plus a delta arrow (↓ −14).
-- BS&W and salt rows: value vs spec text plus a thin bar showing the value as a fraction of the spec
-  limit, with a tick at the limit. The bar uses the status colour.
-- Footer row: potential saving in KD/yr (amber), or "Optimised" (green) when on target.
+### 5.1 KPI stat card (from 21st "Stat Card" by aadixc0de, with its `StatCardGroup`)
+Structure kept: label on top → large figure with unit → one quiet line below; an optional
+sparkline sits to the right of the figure; a group splits cards with a single hairline instead of
+nesting cards.
+Restyle:
+- `surface` card, 24px padding, 12px radius, no shadow. In a group, one `surface` block with
+  1px `hairline` dividers between cells.
+- Label 13px `text-secondary`. Figure in `kpi-figure` (or `hero-figure` for the KD/yr saving),
+  unit in `unit` style.
+- Sparkline: 1.5px `chart-1` line, no area fill or a 10% fill, last point as a 4px dot.
+- Delta line: arrow + signed value + period in `text-secondary`. Deltas are **not** coloured;
+  status lives in the badge.
+- No count-up animation (drop the original's streaming/rolling behaviour).
 
-### Savings + Quality Block
-- The saving figure (amber hero number, KD/yr, confidence badge, "from N recommendations") always sits
-  side by side with BS&W and salt vs spec, each with an IN SPEC badge and a spec bar.
+OPTIDOSE uses:
+- **Potential saving:** hero figure `48,600 KD/yr`, a confidence badge (`High confidence`,
+  neutral styling), caption `from 4 recommendations`.
+- **BS&W vs spec:** `0.31 % vol`, caption `spec < 0.50 % vol`, a thin spec meter (below) and a
+  status badge (`In spec` / `Off spec`).
+- The saving card and the BS&W and salt cards always sit in the **same group**, side by side
+  (savings always shown with quality). Saving cards say `Achieved` or `Potential`; a potential
+  saving always carries its confidence badge.
+- **Product comparison** (Vendors page): products are ranked and labelled by
+  `KD per 1,000 bbl treated to spec`, never by price per litre.
 
-### Tables and Charts
-- Dense tables: 32px rows, mono numbers right-aligned, sans for names, raised-slate header row with mono
-  uppercase muted headers, hairline row dividers, a status badge in the last column.
-- Charts (shadcn/Recharts): cyan actual line with a faint area fill, red dashed spec line, amber solid
-  recommended/trial marker, muted mono axis labels, hairline gridlines.
+**Spec meter:** 4px track in `surface-raised`, fill in the status colour for the value as a share
+of the spec limit, a 1px `chart-spec` tick at the limit, and `0` and the limit as 12px captions.
 
-## 5. Layout Principles
-### Grid & Structure
-- Max content width 1280px, centred, 24px side padding (16px on mobile). 4px grid. 16px gaps.
-- **Dashboard:** title row (centre name, "6 injection points · last lab results <date>", Load sample)
-  → 4-tile KPI strip (Potential saving + quality block takes about 2/5; Achieved saving; Points on target; Cost per 1,000 bbl)
-  → 3×2 injection-point card grid with a status legend → two columns: Recent lab results table | BS&W 30-day trend.
-- **Feature page:** title + one-line purpose + Load sample (top right) → two columns:
-  **Input panel 5/12** (left) | **Output panel 7/12** (right).
-  The output leads with 3 key-figure tiles, then a status alert row, then quality (BS&W, salt vs spec),
-  then the savings row with confidence, then a detail table, then a "Why" explanation box ending with
-  "Engineer approval required".
-- Footer line: "OPTIDOSE recommends; engineers approve. Nothing controls pumps."
+### 5.2 Status badge (from 21st "Status" by diceui)
+Structure kept: pill with a small leading dot and a text label.
+Restyle:
+- Fully rounded, height 24px, padding 0 10px, `badge` text. Fill = status colour at 12% opacity,
+  dot 6px solid status colour, text = status colour. No border. **No pulse.**
+- Labels (fixed wording): `On target` (green) · `Overdosed` (red) · `Underdosed` (orange) ·
+  `Over-treat` (purple) · `In spec` (green) · `Off spec` (red) · `Near limit` (neutral) ·
+  `No data` (neutral).
+- Confidence badges (`High`, `Medium`, `Low confidence`) use the neutral style, never a status colour.
 
-### Whitespace Strategy
-- Tight but regular: 16px inside panels, 12px between fields, 16px between panels, 24px between major rows.
+### 5.3 Injection-points table (from 21st "Table" by halaska-studio)
+Structure kept: plain header row, body rows with hover highlight, rich cells (badges).
+Restyle:
+- Sits inside a `surface` card with its title row (title + one-line caption + optional action).
+- No vertical lines, no zebra stripes, no outer border. 1px `hairline` between rows only.
+- Rows 44px. Header 12px, 500, `text-secondary`, sentence case, units in the header:
+  `Current (ppm)`, `Recommended (ppm)`, `BS&W (% vol)`, `Saving (KD/yr)`.
+- Point ID and name left-aligned (ID 500 `text-primary`, name `text-secondary` under or beside it).
+  All numbers right-aligned, `tabular-nums`.
+- Current → recommended: show the recommended figure in `text-primary` with a small
+  `text-secondary` delta (`↓ 14.0`).
+- Every row shows BS&W and salt next to its saving, each with an `In spec` / `Off spec` / `No data`
+  badge against the limits from settings. Quality figures are labelled `Measured` (lab result) or
+  `Predicted` (from the curve).
+- Savings are labelled `Achieved` (completed tests/trials only) or `Potential` (recommendation,
+  always with a confidence badge). If BS&W or salt is missing, the row shows `No data` and no saving
+  or "to spec" claim.
+- Status badge in the last column. Row hover = `surface-raised`. Selected row = `primary-soft`.
+- No checkboxes, column menus or pagination (there are only a handful of points).
 
-### Alignment & Visual Balance
-- Left-aligned everything. Numbers right-aligned in tables. One amber hero number per screen.
+### 5.4 Feature page: input panel / output panel (from 21st "Calculator Widget" by aadixc0de)
+Structure kept: input fields on one side, the result updating on the other, a breakdown under
+the result.
+Restyle and layout:
+- Title row: page title, one-line purpose in `text-secondary`, **Load sample** (secondary button)
+  and the main action (primary button) on the right.
+- Two columns on desktop: **Input panel 5/12** | **Output panel 7/12**, 24px gap. Both `surface` cards.
+- **Input panel:** card title `Inputs`. Fields stacked or in a 2-column grid, 16px apart.
+  Label above (13px, 500, `text-secondary`). Input: 40px tall, `surface-raised` fill,
+  1px `input-border` border, 8px radius, `tabular-nums` value, unit as a suffix inside the
+  field on the right in `text-secondary` (`L/day`, `bbl/day`, `% vol`, `PTB`, `KD/L`).
+  Focus: 2px `primary` ring, no glow. Spec limits in their own small group under a hairline.
+  The formula sits in a `surface-raised` well with 12px caption text, e.g.
+  `Dose (ppm) = demulsifier rate ÷ wet-crude rate × 1,000,000`.
+- **Output panel:** card title `Result`. Leads with up to 3 key figures in one row (`metric` or
+  `kpi-figure`), each with label and unit, then the status badge and a one-line plain-language
+  verdict, then quality (BS&W and salt vs spec with spec meters), then savings with confidence,
+  then a detail table or chart, then a **Why** section (AI explanation from computed results
+  only) ending with `Engineer approval required` in `text-secondary`.
+- **Empty state** before input: the output card shows one quiet line,
+  `Enter values or load a sample to see the result.`, plus the Load sample button.
+- Below `lg`, the input panel stacks above the output panel.
 
-### Responsive Behavior & Touch
-- Desktop-first. Below `lg`, columns stack (input panel above output). KPI strip goes to 2×2, then 1 column.
-  The card grid goes to 2, then 1. Buttons and inputs are at least 36px tall.
+### 5.5 Chart card (from 21st "Chart" by ebnsina; plot drawn with shadcn charts / Recharts)
+Structure kept: card with a title and **a one-line takeaway** above the plot, space reserved so
+nothing shifts.
+Restyle:
+- `surface` card, 24px padding. Title in `section-title`, takeaway 14px `text-secondary`. The
+  takeaway is built from computed values only (e.g. `Lowest dose that meets spec + margin: 38.0 ppm.`).
+- Lines 1.5px, `chart-1` first; further series in `chart-2`, `chart-3`, `chart-4`. "Before" or
+  baseline series in `chart-5`. Data points 3px dots; no area fill, or 8% at most.
+- Gridlines: horizontal only, 1px `chart-grid`. No vertical grid, no axis lines, no tick marks.
+- Axis ticks 12px `text-tertiary`, `tabular-nums`, with the unit in the axis title
+  (`Dose (ppm)`, `BS&W (% vol)`).
+- **Spec limit:** 1.5px dashed line (`4 4`) in `chart-spec`, labelled at the right end
+  `Spec 0.50 % vol` in 12px `text-secondary`.
+- **Sweet spot:** a vertical band filled with `primary-soft`, edges as 1px `primary` at 40%
+  opacity, labelled `Sweet spot` at the top in 12px `primary-hover` (for contrast on the band).
+- **Recommended dose:** a 1.5px solid `primary` vertical line with a 6px `primary` dot where it
+  meets the curve and the value label (`38.0 ppm`).
+- Under-treat / over-treat regions of the U-curve are labelled with text in `text-tertiary`;
+  they are not tinted.
+- Tooltip: `surface-overlay`, 8px radius, soft shadow, values with units, `tabular-nums`.
+- Legend only when there are 2+ series: small 8px dots + label, top right.
+- No chart entrance animation.
 
-## 6. Design System Notes for Stitch Generation
-### Language to Use
-"Dark industrial control-room console, data-dense, hairline borders, no shadows, mono tabular numbers,
-uppercase mono labels, outlined status badges, single amber accent."
+### 5.6 Buttons
+- Height 40px, 8px radius, 14px 500 sentence case, 16px horizontal padding.
+- **Primary:** `primary` fill, `on-primary` text; hover `primary-hover`, pressed `primary-pressed`.
+  One primary button per panel.
+- **Secondary:** `surface-raised` fill, `text-primary`, no border; hover `surface-overlay`.
+- **Ghost:** transparent, `text-secondary`; hover `text-primary` on `surface-raised`.
+- Focus: 2px `primary` ring offset 2px from `background`.
 
-### Do Not Use (Stitch added these; they are wrong for this product)
-- No "telemetry", "real-time", "live", "field bus", "SCADA", "latency" or "sync" labels, and no pulsing
-  dots. OPTIDOSE uses **lab results only, no sensors**.
-- No user avatar, user name or login UI (the app has no logins). No fake basin/site sidebar.
-- No made-up extra figures (USD conversions, ROI %, "converged in N iterations"). Show only computed values.
-- No glows, gradients or animated icons.
+### 5.7 App frame
+- **Illustrative data banner:** full width, 32px, `primary-soft` fill, 13px 500 `text-primary`
+  text: `Illustrative data: all figures are sample values.` with a 6px `primary` dot. Always visible.
+- **Header:** 64px, `background`, a 1px `hairline` underneath. Wordmark `OPTIDOSE` (Inter 600,
+  16px, tracking 0.02em) with a small `primary` mark. Nav on the right: Dashboard, Dose Check,
+  Sweet Spot, Vendors, Lab Reader, at 14px 500 `text-secondary`. Active item: `text-primary` with a
+  2px `primary` underline.
+- **Footer line** (12px `text-tertiary`): `OPTIDOSE recommends; engineers approve. Nothing controls pumps.`
 
-### Color References
-Signal amber `#F5A524` · Instrument cyan `#39C5CF` · OK green `#3FB950` · Alarm red `#F85149` ·
-Caution amber `#D29922` · Panel slate `#111821` · Hairline steel `#243140` · Muted steel `#8B9AAB`.
+## 6. Page layouts
+- **Dashboard:** title row (centre name, `6 injection points · last lab results <date>`, Load sample)
+  → KPI group (Potential saving as the hero, BS&W vs spec, Salt vs spec, Achieved saving)
+  → injection-points table (5.3) → one chart card (BS&W 30-day trend against spec).
+- **Feature pages:** title row → input panel 5/12 | output panel 7/12 (5.4).
+- Below `lg`: KPI group goes 2×2 then one column; tables scroll inside their card, never the page.
+  Buttons and inputs stay at least 40px tall.
 
-### Component Prompts
-- "Injection-point card: amber mono ID, point name, product, outlined status badge, inset well with
-  current vs recommended dose in ppm, BS&W and salt bars against the spec limit, saving in KD/yr."
-- "KPI tile with a hero amber figure '48,600 KD/yr', a confidence badge, and beside it BS&W and salt vs
-  spec with IN SPEC badges."
-- "Two-column feature page: inputs panel (5/12) with unit-tagged fields and a Load sample button;
-  output panel (7/12) leading with three mono key figures and a status badge."
-
-### Incremental Iteration
-Edit one panel at a time. After each change, check that the banner, status text labels and
-savings-next-to-quality rule are still there.
+## 7. Do not use
+- No pure black (`#000`) or pure white (`#FFF`).
+- No heavy or double borders, no boxed cells, no zebra stripes, no card shadows.
+- No uppercase or letter-spaced labels, no monospace type.
+- No gradients, glows, pulsing dots, count-up numbers or animated icons.
+- No status colours outside status. No second accent colour.
+- No "telemetry", "real-time", "live", "SCADA", "sync" wording. OPTIDOSE uses lab results only.
+- No user avatar or login UI (no logins). No made-up figures (USD conversions, ROI %, "converged in
+  N iterations"). Show only computed values.
