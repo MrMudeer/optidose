@@ -9,7 +9,7 @@ import { PageHeader, StatusBadge } from "@/components/feature/feature-shell";
 import { fieldsToQuery, sanitizeFields } from "@/lib/analysis-fields";
 import { DEFAULT_SPEC } from "@/lib/domain/settings";
 import { fmtNum } from "@/lib/format";
-import { monitorPoint } from "@/lib/monitor";
+import { MONITOR_POINTS } from "@/lib/monitor";
 import { POINTS } from "@/lib/points";
 import {
   historySnapshot,
@@ -30,7 +30,16 @@ export function HistoryClient() {
 
   const point = POINTS.find((p) => p.id === pointId) ?? null;
   const rows = point ? saved.filter((h) => sanitizeFields(h.fields).pointId === point.id || h.summary.well === point.name) : saved;
-  const lab = point ? monitorPoint(point.id) : null;
+  // Lab readings for the chosen point, or for every point (newest first) when "All injection points" is selected.
+  const labRows = MONITOR_POINTS.filter((m) => !point || m.point.id === point.id)
+    .flatMap((m) =>
+      m.history.results.map((r) => ({
+        ...r,
+        pointName: m.point.name,
+        doseChanged: r.date === m.history.doseChangeDate,
+      })),
+    )
+    .sort((a, b) => b.date.localeCompare(a.date) || a.pointName.localeCompare(b.pointName));
 
   function remove(id: string) {
     if (saveHistory(saved.filter((h) => h.id !== id))) notifyHistoryChanged();
@@ -127,18 +136,19 @@ export function HistoryClient() {
       <section className="glass rounded-2xl p-6" aria-labelledby="lab-title">
         <div className="flex items-center justify-between gap-3">
           <h2 id="lab-title" className="text-[15px] font-semibold">
-            Past lab readings{point ? `: ${point.name}` : ""}
+            Past lab readings{point ? `: ${point.name}` : ": all injection points"}
           </h2>
           <StatusBadge tone="neutral">Illustrative data</StatusBadge>
         </div>
-        {!lab ? (
-          <p className="mt-4 text-sm text-muted-foreground">Choose an injection point above to see its lab readings.</p>
+        {labRows.length === 0 ? (
+          <p className="mt-4 text-sm text-muted-foreground">No lab readings on file for this point.</p>
         ) : (
-          <div className="mt-4 overflow-x-auto">
+          <div className="mt-4 max-h-[560px] overflow-auto">
             <table className="w-full text-sm tabular-nums">
-              <thead className="text-xs text-muted-foreground">
+              <thead className="sticky top-0 bg-card text-xs text-muted-foreground">
                 <tr className="border-b border-border">
                   <th className="h-9 text-left font-medium">Date</th>
+                  {!point ? <th className="h-9 text-left font-medium">Injection point</th> : null}
                   <th className="h-9 text-right font-medium">Dose (ppm)</th>
                   <th className="h-9 text-right font-medium">BS&amp;W (% vol)</th>
                   <th className="h-9 text-right font-medium">Salt (PTB)</th>
@@ -147,14 +157,15 @@ export function HistoryClient() {
                 </tr>
               </thead>
               <tbody>
-                {[...lab.history.results].reverse().map((r) => {
+                {labRows.map((r) => {
                   const off = r.bswPct >= DEFAULT_SPEC.bswSpecPct || r.saltPtb >= DEFAULT_SPEC.saltSpecPtb;
                   return (
-                    <tr key={r.date} className="border-b border-border h-10">
-                      <td>
+                    <tr key={`${r.pointName}-${r.date}`} className="border-b border-border h-10">
+                      <td className="whitespace-nowrap">
                         {r.date}
-                        {r.date === lab.history.doseChangeDate ? <span className="ml-2 text-xs text-muted-foreground">dose changed</span> : null}
+                        {r.doseChanged ? <span className="ml-2 text-xs text-muted-foreground">dose changed</span> : null}
                       </td>
+                      {!point ? <td className="pr-4">{r.pointName}</td> : null}
                       <td className="text-right">{fmtNum(r.doseppm, 1)}</td>
                       <td className="text-right">{fmtNum(r.bswPct, 2)}</td>
                       <td className="text-right">{fmtNum(r.saltPtb, 1)}</td>
