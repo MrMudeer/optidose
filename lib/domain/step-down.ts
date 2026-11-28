@@ -66,7 +66,9 @@ export function planStepDown(i: StepDownInput): StepDownPlan {
   let dose = i.currentDoseppm;
   let cumulative = 0;
   while (dose > stopDoseppm + 1e-9 && steps.length < MAX_STEPS) {
-    dose = Math.max(stopDoseppm, dose * (1 - i.stepFraction));
+    const next = dose * (1 - i.stepFraction);
+    // A last step under 0.5 ppm is not worth a separate hold: go straight to the stop dose.
+    dose = next - stopDoseppm < 0.5 ? stopDoseppm : next;
     const rate = rateForDoseLPerDay(dose, i.flowBblPerDay);
     const holdSavingKd = (startRateLPerDay - rate) * i.priceKdPerL * i.holdDays;
     cumulative += holdSavingKd;

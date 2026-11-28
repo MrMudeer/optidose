@@ -12,12 +12,7 @@ export const NAV_ITEMS: NavItem[] = [
     title: "Dose Advisor",
     purpose: "Pump rate and crude flow in → actual dose (ppm), status, yearly chemical cost and quality vs spec out.",
   },
-  {
-    href: "/sweet-spot",
-    short: "Sweet Spot",
-    title: "Sweet-Spot Finder + Step-Down Plan",
-    purpose: "Dose vs lab-result history in → lowest dose that safely meets spec, yearly saving and a step-down test plan out.",
-  },
+
   {
     href: "/vendors",
     short: "Vendors",

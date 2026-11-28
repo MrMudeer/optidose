@@ -276,10 +276,10 @@ export function MonitorClient() {
           </div>
 
           <Link
-            href={`/dose-advisor?well=${encodeURIComponent(sel.point.name)}`}
+            href={`/dose-advisor?point=${encodeURIComponent(sel.point.id)}`}
             className={cn(buttonVariants({ variant: "secondary" }), "h-10 w-full rounded-lg bg-surface-raised hover:bg-surface-overlay")}
           >
-            Dose prediction for this point
+            Recommend a dose for this point
             <ArrowRight className="size-4" aria-hidden />
           </Link>
         </section>

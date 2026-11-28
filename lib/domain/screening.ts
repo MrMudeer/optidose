@@ -104,7 +104,13 @@ function effectText(m: number): string {
 
 const fmt = (n: number, d = 0) => n.toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: d });
 
-export function screenDose(i: ScreeningInput): ScreeningResult {
+export type ConditionInput = Pick<
+  ScreeningInput,
+  "inletWaterPct" | "viscosityCp" | "waterSalinityMgL" | "apiGravity" | "separatorTempC" | "separationTimeMin"
+>;
+
+/** How each crude property / operating condition scales the dose vs typical reference conditions. */
+export function conditionFactors(i: ConditionInput): Factor[] {
   const raw: Omit<Factor, "effect">[] = [
     {
       key: "water",
@@ -149,7 +155,16 @@ export function screenDose(i: ScreeningInput): ScreeningResult {
       multiplier: clamp((REF.separationTime / i.separationTimeMin) ** 0.3, 0.75, 1.5),
     },
   ];
-  const factors: Factor[] = raw.map((f) => ({ ...f, effect: effectText(f.multiplier) }));
+  return raw.map((f) => ({ ...f, effect: effectText(f.multiplier) }));
+}
+
+/** Product of all condition multipliers. */
+export function conditionMultiplier(i: ConditionInput): number {
+  return conditionFactors(i).reduce((p, f) => p * f.multiplier, 1);
+}
+
+export function screenDose(i: ScreeningInput): ScreeningResult {
+  const factors = conditionFactors(i);
   const product = factors.reduce((p, f) => p * f.multiplier, 1);
   const suggestedDoseppm = Math.round(clamp(BASE_DOSE_PPM * product, MIN_DOSE_PPM, MAX_DOSE_PPM) * 2) / 2;
   const testRange = {

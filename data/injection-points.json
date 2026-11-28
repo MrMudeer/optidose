@@ -16,6 +16,17 @@
         "bswPct": 0.22,
         "saltPtb": 5.3,
         "priceKdPerL": 2.2
+      },
+      "company": "Northern Petroleum Co.",
+      "oilfield": "North Field",
+      "typical": {
+        "inletWaterPct": 25,
+        "viscosityCp": 30,
+        "sampleTempC": 40,
+        "waterSalinityMgL": 150000,
+        "apiGravity": 28,
+        "separatorTempC": 60,
+        "separationTimeMin": 30
       }
     },
     {
@@ -32,6 +43,17 @@
         "bswPct": 0.18,
         "saltPtb": 5,
         "priceKdPerL": 2.2
+      },
+      "company": "Gulf Basin Oil Co.",
+      "oilfield": "West Field",
+      "typical": {
+        "inletWaterPct": 20,
+        "viscosityCp": 25,
+        "sampleTempC": 40,
+        "waterSalinityMgL": 120000,
+        "apiGravity": 30,
+        "separatorTempC": 62,
+        "separationTimeMin": 30
       }
     },
     {
@@ -48,6 +70,17 @@
         "bswPct": 0.12,
         "saltPtb": 4,
         "priceKdPerL": 2.2
+      },
+      "company": "Gulf Basin Oil Co.",
+      "oilfield": "West Field",
+      "typical": {
+        "inletWaterPct": 18,
+        "viscosityCp": 22,
+        "sampleTempC": 40,
+        "waterSalinityMgL": 110000,
+        "apiGravity": 31,
+        "separatorTempC": 60,
+        "separationTimeMin": 35
       }
     },
     {
@@ -64,6 +97,17 @@
         "bswPct": 0.78,
         "saltPtb": 13,
         "priceKdPerL": 2.2
+      },
+      "company": "Gulf Basin Oil Co.",
+      "oilfield": "West Field",
+      "typical": {
+        "inletWaterPct": 28,
+        "viscosityCp": 40,
+        "sampleTempC": 40,
+        "waterSalinityMgL": 140000,
+        "apiGravity": 26,
+        "separatorTempC": 58,
+        "separationTimeMin": 28
       }
     },
     {
@@ -80,6 +124,17 @@
         "bswPct": 0.62,
         "saltPtb": 9,
         "priceKdPerL": 2.6
+      },
+      "company": "Gulf Basin Oil Co.",
+      "oilfield": "South Field",
+      "typical": {
+        "inletWaterPct": 22,
+        "viscosityCp": 28,
+        "sampleTempC": 40,
+        "waterSalinityMgL": 130000,
+        "apiGravity": 29,
+        "separatorTempC": 60,
+        "separationTimeMin": 30
       }
     },
     {
@@ -96,6 +151,17 @@
         "bswPct": 0.71,
         "saltPtb": 12,
         "priceKdPerL": 3.0
+      },
+      "company": "Gulf Basin Oil Co.",
+      "oilfield": "South Field",
+      "typical": {
+        "inletWaterPct": 35,
+        "viscosityCp": 55,
+        "sampleTempC": 40,
+        "waterSalinityMgL": 170000,
+        "apiGravity": 24,
+        "separatorTempC": 65,
+        "separationTimeMin": 25
       }
     },
     {
@@ -109,6 +175,17 @@
         "bswPct": 0.3,
         "saltPtb": 6,
         "priceKdPerL": 2.2
+      },
+      "company": "Gulf Basin Oil Co.",
+      "oilfield": "South Field",
+      "typical": {
+        "inletWaterPct": 24,
+        "viscosityCp": 32,
+        "sampleTempC": 40,
+        "waterSalinityMgL": 125000,
+        "apiGravity": 28,
+        "separatorTempC": 60,
+        "separationTimeMin": 30
       }
     }
   ]
