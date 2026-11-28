@@ -146,6 +146,11 @@
   box-shadow: 0 2px 6px rgba(15, 27, 45, 0.35);
   transition: transform 150ms ease-out;
 }
+/* Offshore platforms: rounded square instead of a circle, so they differ by shape as well as glyph. */
+.well-pin.is-offshore,
+.well-pin.is-offshore.needs-attention::after {
+  border-radius: 6px;
+}
 .well-pin.is-selected {
   border-width: 3px;
   box-shadow: 0 0 0 4px rgba(14, 116, 144, 0.35), 0 2px 8px rgba(15, 27, 45, 0.4);

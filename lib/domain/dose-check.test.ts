@@ -127,6 +127,8 @@ describe("seed data covers every status", () => {
       "ahmadi-gcd-manifold-b": "on_target",
       "umm-gudair-gc1-header-2": "on_target",
       "wafra-gcw1-manifold-a": "on_target",
+      "khafji-platform-a": "on_target",
+      "khafji-platform-b": "overdosed",
     });
   });
 });

@@ -1,6 +1,6 @@
 {
   "label": "Illustrative data",
-  "description": "Lab results per injection point over about 6 weeks, with the last dose change date. Illustrative Kuwait fields; not real field results.",
+  "description": "Lab results per injection point over about 6 weeks, with the last dose change date. Illustrative Kuwait fields; not real field results. Offshore Khafji platforms have results about every 2 weeks (samples shipped onshore).",
   "points": [
     {
       "pointId": "gc4-manifold-a",
@@ -660,7 +660,125 @@
           "oilInWaterppm": 91
         }
       ],
-      "labelSide": "right"
+      "labelSide": "left"
+    },
+    {
+      "pointId": "khafji-platform-a",
+      "lat": 28.72,
+      "lng": 48.86,
+      "doseChangeDate": "2026-10-10",
+      "doseChangeNote": "Dose cut 36 → 32 ppm; offshore samples shipped onshore, results about every 2 weeks",
+      "results": [
+        {
+          "date": "2026-08-29",
+          "doseppm": 36,
+          "bswPct": 0.25,
+          "saltPtb": 6.0,
+          "oilInWaterppm": 52
+        },
+        {
+          "date": "2026-09-12",
+          "doseppm": 36,
+          "bswPct": 0.24,
+          "saltPtb": 5.9,
+          "oilInWaterppm": 50
+        },
+        {
+          "date": "2026-09-26",
+          "doseppm": 36,
+          "bswPct": 0.25,
+          "saltPtb": 6.1,
+          "oilInWaterppm": 53
+        },
+        {
+          "date": "2026-10-10",
+          "doseppm": 32,
+          "bswPct": 0.26,
+          "saltPtb": 6.2,
+          "oilInWaterppm": 48
+        },
+        {
+          "date": "2026-10-24",
+          "doseppm": 32,
+          "bswPct": 0.25,
+          "saltPtb": 6.0,
+          "oilInWaterppm": 47
+        },
+        {
+          "date": "2026-11-07",
+          "doseppm": 32,
+          "bswPct": 0.26,
+          "saltPtb": 6.3,
+          "oilInWaterppm": 49
+        },
+        {
+          "date": "2026-11-21",
+          "doseppm": 32,
+          "bswPct": 0.26,
+          "saltPtb": 6.2,
+          "oilInWaterppm": 48
+        }
+      ],
+      "labelSide": "left"
+    },
+    {
+      "pointId": "khafji-platform-b",
+      "lat": 28.42,
+      "lng": 48.78,
+      "doseChangeDate": "2026-10-10",
+      "doseChangeNote": "Dose raised 34 → 38 ppm; offshore samples shipped onshore, results about every 2 weeks",
+      "results": [
+        {
+          "date": "2026-08-29",
+          "doseppm": 34,
+          "bswPct": 0.22,
+          "saltPtb": 5.4,
+          "oilInWaterppm": 58
+        },
+        {
+          "date": "2026-09-12",
+          "doseppm": 34,
+          "bswPct": 0.23,
+          "saltPtb": 5.6,
+          "oilInWaterppm": 60
+        },
+        {
+          "date": "2026-09-26",
+          "doseppm": 34,
+          "bswPct": 0.22,
+          "saltPtb": 5.5,
+          "oilInWaterppm": 59
+        },
+        {
+          "date": "2026-10-10",
+          "doseppm": 38,
+          "bswPct": 0.27,
+          "saltPtb": 6.3,
+          "oilInWaterppm": 64
+        },
+        {
+          "date": "2026-10-24",
+          "doseppm": 38,
+          "bswPct": 0.29,
+          "saltPtb": 6.7,
+          "oilInWaterppm": 66
+        },
+        {
+          "date": "2026-11-07",
+          "doseppm": 38,
+          "bswPct": 0.3,
+          "saltPtb": 6.9,
+          "oilInWaterppm": 68
+        },
+        {
+          "date": "2026-11-21",
+          "doseppm": 38,
+          "bswPct": 0.31,
+          "saltPtb": 7.1,
+          "oilInWaterppm": 70
+        }
+      ],
+      "labelSide": "left"
     }
   ]
 }
