@@ -5,7 +5,9 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Activity, ArrowRight, ChevronRight, CircleCheck, Loader2, OctagonAlert, Sparkles, TriangleAlert, type LucideIcon } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
-import { CountUp, LiftCard, Reveal, Skeleton, Stagger } from "@/components/motion/primitives";
+import { LiftCard, Skeleton, Stagger } from "@/components/motion/primitives";
+import { KpiCounter } from "@/components/ui/kpi-counter";
+import { AnimatedList, AnimatedListItem } from "@/components/ui/animated-list";
 import { CartesianGrid, Line, LineChart, ReferenceLine, XAxis, YAxis } from "recharts";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ChartContainer, ChartTooltip, type ChartConfig } from "@/components/ui/chart";
@@ -112,31 +114,17 @@ export function MonitorClient() {
           const Icon = STATUS_ICON[s];
           const share = ROWS.length ? counts[s] / ROWS.length : 0;
           return (
-            <LiftCard key={s} className="glass rounded-2xl p-5">
-              <div className="flex items-start justify-between gap-3">
-                <span
-                  className="flex size-10 items-center justify-center rounded-xl"
-                  style={{ background: `${STATUS_COLOR[s]}14`, color: STATUS_COLOR[s] }}
-                  aria-hidden
-                >
-                  <Icon className="size-5" strokeWidth={1.75} />
-                </span>
-                <span className="text-xs font-medium tabular-nums text-muted-foreground">{Math.round(share * 100)} % of points</span>
-              </div>
-              <div className="mt-4 text-[13px] font-medium text-muted-foreground">{TREND_LABEL[s]}</div>
-              <div className="mt-1 flex items-baseline gap-1.5 text-[34px] leading-10 font-semibold tracking-[-0.02em]">
-                <CountUp value={counts[s]} />
-                <span className="text-sm font-medium tracking-normal text-muted-foreground">of {ROWS.length}</span>
-              </div>
-              <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-surface-overlay" aria-hidden>
-                <motion.div
-                  className="h-full rounded-full"
-                  initial={{ scaleX: 0 }}
-                  animate={{ scaleX: 1 }}
-                  style={{ background: STATUS_COLOR[s], width: `${share * 100}%`, transformOrigin: "left" }}
-                  transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
-                />
-              </div>
+            <LiftCard key={s} className="rounded-2xl">
+              <KpiCounter
+                label={TREND_LABEL[s]}
+                value={counts[s]}
+                suffix={`of ${ROWS.length}`}
+                icon={<Icon className="size-5" strokeWidth={1.75} />}
+                accent={STATUS_COLOR[s]}
+                caption={`${Math.round(share * 100)} % of points`}
+                progress={share * 100}
+                progressLabel={`Share of points ${TREND_LABEL[s].toLowerCase()}`}
+              />
             </LiftCard>
           );
         })}
@@ -178,11 +166,11 @@ export function MonitorClient() {
               ) : null}
             </div>
             <p className="mt-1 text-xs text-muted-foreground">Off spec or getting worse, worst first. Select a point to open it.</p>
-            <Stagger as="ul" className="mt-3 space-y-1.5" delay={0.15}>
-              {(attention.length ? attention : ROWS).map((r) => {
+            <AnimatedList className="mt-3" stagger={70}>
+              {(attention.length ? attention : ROWS).map((r, idx) => {
                 const Icon = STATUS_ICON[r.trend.status];
                 return (
-                <Reveal as="li" key={r.point.id}>
+                <AnimatedListItem key={r.point.id} index={idx}>
                   <button
                     type="button"
                     aria-pressed={r.point.id === selectedId}
@@ -211,10 +199,10 @@ export function MonitorClient() {
                     </span>
                     <ChevronRight className="hidden sm:block sm:order-last size-4 text-tertiary motion-safe:transition-transform motion-safe:duration-150 motion-safe:group-hover:translate-x-0.5" aria-hidden />
                   </button>
-                </Reveal>
+                </AnimatedListItem>
                 );
               })}
-            </Stagger>
+            </AnimatedList>
           </section>
         </div>
 

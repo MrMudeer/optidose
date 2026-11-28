@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { motion, useReducedMotion } from "motion/react";
 import { Gauge, History, LayoutDashboard, Scale, ScanText, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type Item = { href: string; label: string; icon: LucideIcon };
+
+const NAV_ROW = 48;
 
 const ITEMS: Item[] = [
   { href: "/", label: "Performance Monitor", icon: LayoutDashboard },
@@ -73,7 +74,7 @@ function FieldSkyline() {
 /** Desktop sidebar (DESIGN.md 5.7): brand, labelled nav, oilfield linework at the foot. */
 export function Sidebar() {
   const isActive = useActive();
-  const reduce = useReducedMotion();
+  const activeIndex = ITEMS.findIndex((it) => isActive(it.href));
   return (
     <aside className="hidden lg:flex fixed inset-y-0 left-0 z-30 w-[248px] flex-col bg-[#0B1526] text-[#E6ECF5]">
       <Link href="/" className="flex items-center gap-3 px-6 h-20 shrink-0">
@@ -83,39 +84,42 @@ export function Sidebar() {
           <span className="block text-xs text-[#9AABC4]">Demulsifier optimisation</span>
         </span>
       </Link>
-      <nav aria-label="Main" className="flex flex-col gap-1 px-3 pt-4">
-        {ITEMS.map(({ href, label, icon: Icon }) => {
-          const active = isActive(href);
-          return (
-            <Link
-              key={href}
-              href={href}
-              aria-current={active ? "page" : undefined}
-              className={cn(
-                "group relative flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium text-[#9AABC4] transition-colors duration-150 ease-out hover:bg-white/[0.04] hover:text-white focus-visible:outline-2 focus-visible:outline-[#2FD3F5]",
-                active && "text-white hover:bg-transparent",
-              )}
-            >
-              {active ? (
-                <motion.span
-                  layoutId="nav-active"
-                  className="absolute inset-0 rounded-xl bg-[linear-gradient(90deg,rgba(47,211,245,0.16),rgba(255,255,255,0.05))] ring-1 ring-[rgba(47,211,245,0.28)]"
-                  transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 500, damping: 38 }}
-                  aria-hidden
-                />
-              ) : null}
-              <span
-                className={cn(
-                  "relative flex size-7 items-center justify-center rounded-lg transition-colors duration-150",
-                  active ? "bg-[rgba(47,211,245,0.16)] text-[#2FD3F5]" : "text-[#8395B2] group-hover:text-white",
-                )}
-              >
-                <Icon className="size-[17px] shrink-0" strokeWidth={1.75} aria-hidden />
-              </span>
-              <span className="relative">{label}</span>
-            </Link>
-          );
-        })}
+      {/* Gliding highlight adapted from 21st.dev "Animated Sidebar" (sarmaasis / Caliper UI). */}
+      <nav aria-label="Main" className="px-3 pt-4">
+        <ul className="relative">
+          {activeIndex >= 0 ? (
+            <span
+              aria-hidden
+              className="absolute inset-x-0 top-0 rounded-xl bg-[linear-gradient(90deg,rgba(47,211,245,0.16),rgba(255,255,255,0.05))] ring-1 ring-[rgba(47,211,245,0.28)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+              style={{ height: NAV_ROW - 4, transform: `translateY(${activeIndex * NAV_ROW + 2}px)` }}
+            />
+          ) : null}
+          {ITEMS.map(({ href, label, icon: Icon }) => {
+            const active = isActive(href);
+            return (
+              <li key={href} style={{ height: NAV_ROW }}>
+                <Link
+                  href={href}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "group relative flex h-full items-center gap-3 rounded-xl px-3 text-sm font-medium text-[#9AABC4] transition-colors duration-150 ease-out hover:text-white focus-visible:outline-2 focus-visible:outline-[#2FD3F5]",
+                    active && "text-white",
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "relative flex size-7 items-center justify-center rounded-lg transition-colors duration-150",
+                      active ? "bg-[rgba(47,211,245,0.16)] text-[#2FD3F5]" : "text-[#8395B2] group-hover:bg-white/[0.05] group-hover:text-white",
+                    )}
+                  >
+                    <Icon className="size-[17px] shrink-0" strokeWidth={1.75} aria-hidden />
+                  </span>
+                  <span className="relative">{label}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
       </nav>
       <div className="mt-auto">
         <p className="px-6 pb-3 text-xs leading-[18px] text-[#8395B2]">

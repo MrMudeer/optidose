@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Inter } from "next/font/google";
 import { BrandMark, MobileNav, Sidebar } from "@/components/app-shell/sidebar";
 import { MotionProvider } from "@/components/motion/provider";
+import { EdgeBlur } from "@/components/ui/edge-blur";
 import "./globals.css";
 
 const inter = Inter({
@@ -47,6 +48,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               </span>
             </div>
             <MobileNav />
+            <EdgeBlur height={18} />
           </header>
           <main className="flex-1 w-full max-w-[1360px] mx-auto px-4 sm:px-8 py-8 lg:py-10">{children}</main>
           <footer className="w-full max-w-[1360px] mx-auto px-4 sm:px-8 pb-8 text-xs text-tertiary">
