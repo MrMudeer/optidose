@@ -1,15 +1,15 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
+import { Info, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
+  BandGauge,
   EmptyOutput,
   FeatureShell,
-  KeyFigure,
-  KeyFigureGroup,
   Panel,
-  SpecMeter,
+  QualityBar,
   StatusBadge,
   type Tone,
 } from "@/components/feature/feature-shell";
@@ -106,114 +106,124 @@ export function DoseCheckClient() {
     <FeatureShell
       title="Dose Check"
       purpose="Is this injection point getting the right amount of demulsifier? Enter the pump rate, crude flow and latest lab results to get the actual dose, its status and what it costs per year."
-      actions={
-        <>
-          <Button onClick={loadSample} className="h-10 rounded-lg px-4 hover:bg-primary-hover">
-            Load sample
-          </Button>
-          <Button
-            variant="secondary"
-            onClick={() => setFields(EMPTY)}
-            className="h-10 rounded-lg px-4 bg-surface-raised hover:bg-surface-overlay"
-          >
-            Clear
-          </Button>
-        </>
-      }
       input={
-        <Panel title="Inputs">
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <Label htmlFor="point" className="text-[13px] font-medium text-muted-foreground">
+        <Panel
+          title="Inputs"
+          aside={
+            <div className="flex gap-2">
+              <Button
+                variant="secondary"
+                onClick={() => setFields(EMPTY)}
+                className="h-9 rounded-lg px-3 bg-surface-raised hover:bg-surface-overlay"
+              >
+                <RotateCcw className="size-4" aria-hidden />
+                Clear
+              </Button>
+              <Button onClick={loadSample} className="h-9 rounded-lg px-4 hover:bg-primary-hover">
+                Load sample
+              </Button>
+            </div>
+          }
+        >
+          <div className="space-y-7">
+            <FieldGroup title="Injection point">
+              <div className="space-y-2">
+                <Label htmlFor="point" className="sr-only">
                   Injection point
                 </Label>
-                <StatusBadge tone="neutral">Illustrative data</StatusBadge>
+                <select
+                  id="point"
+                  value={pointId}
+                  onChange={(e) => choosePoint(e.target.value)}
+                  className="h-10 w-full rounded-lg border border-input bg-surface-raised px-3 text-sm outline-none transition-shadow duration-150 ease-out focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  {POINTS.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name}
+                    </option>
+                  ))}
+                </select>
+                <p className="text-xs leading-4 text-muted-foreground">
+                  {point.band ? (
+                    <>
+                      Dose band (illustrative):{" "}
+                      <span className="text-foreground">
+                        {point.band.minppm}–{point.band.maxppm} ppm
+                      </span>
+                      {point.referenceFlowBblPerDay ? (
+                        <>
+                          {" "}
+                          · pump last set for{" "}
+                          <span className="text-foreground">{fmtNum(point.referenceFlowBblPerDay)} bbl/day</span>
+                        </>
+                      ) : null}
+                    </>
+                  ) : (
+                    "No validated dose band yet for this point."
+                  )}
+                </p>
               </div>
-              <select
-                id="point"
-                value={pointId}
-                onChange={(e) => choosePoint(e.target.value)}
-                className="h-10 w-full rounded-lg border border-input bg-surface-raised px-3 text-sm outline-none transition-shadow duration-150 ease-out focus-visible:ring-2 focus-visible:ring-primary"
-              >
-                {POINTS.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
-              <p className="text-xs leading-4 text-muted-foreground">
-                {point.band ? (
-                  <>
-                    Dose band (illustrative):{" "}
-                    <span className="text-foreground">
-                      {point.band.minppm}–{point.band.maxppm} ppm
-                    </span>
-                    {point.referenceFlowBblPerDay ? (
-                      <>
-                        {" "}
-                        · pump last set for{" "}
-                        <span className="text-foreground">{fmtNum(point.referenceFlowBblPerDay)} bbl/day</span>
-                      </>
-                    ) : null}
-                  </>
-                ) : (
-                  "No validated dose band yet for this point."
-                )}
-              </p>
-            </div>
+            </FieldGroup>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              <NumberField
-                label="Demulsifier pump rate"
-                unit="L/day"
-                value={fields.rateLPerDay}
-                onChange={set("rateLPerDay")}
-                error={showErrors ? errors.rateLPerDay : undefined}
-                placeholder="200"
-              />
-              <NumberField
-                label="Wet-crude flow"
-                unit="bbl/day"
-                value={fields.flowBblPerDay}
-                onChange={set("flowBblPerDay")}
-                error={showErrors ? errors.flowBblPerDay : undefined}
-                placeholder="35,000"
-              />
-              <NumberField
-                label="Outlet BS&W (water & sediment)"
-                unit="% vol"
-                value={fields.bswPct}
-                onChange={set("bswPct")}
-                error={showErrors ? errors.bswPct : undefined}
-                placeholder="0.12"
-              />
-              <NumberField
-                label="Outlet salt"
-                unit="PTB"
-                value={fields.saltPtb}
-                onChange={set("saltPtb")}
-                error={showErrors ? errors.saltPtb : undefined}
-                placeholder="4"
-              />
-              <NumberField
-                label="Chemical price"
-                unit="KD/L"
-                value={fields.priceKdPerL}
-                onChange={set("priceKdPerL")}
-                error={showErrors ? errors.priceKdPerL : undefined}
-                placeholder="2.2"
-              />
-            </div>
-
-            <div className="border-t border-border pt-4 space-y-3">
-              <p className="text-xs leading-4 text-muted-foreground">
-                Spec: BS&amp;W &lt; {DEFAULT_SPEC.bswSpecPct} % vol, salt &lt; {DEFAULT_SPEC.saltSpecPtb} PTB. Safety margin{" "}
-                {DEFAULT_SPEC.safetyMarginFraction * 100} % below spec. PTB = pounds of salt per 1,000 barrels.
-              </p>
-              <div className="rounded-lg bg-surface-raised px-3 py-2.5 text-xs leading-4 text-muted-foreground">
-                Dose (ppm) = pump rate (L/day) ÷ (crude flow (bbl/day) × 158.99 L/bbl) × 1,000,000
+            <FieldGroup title="Dosing">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <NumberField
+                  label="Demulsifier pump rate"
+                  unit="L/day"
+                  value={fields.rateLPerDay}
+                  onChange={set("rateLPerDay")}
+                  error={showErrors ? errors.rateLPerDay : undefined}
+                  placeholder="200"
+                />
+                <NumberField
+                  label="Wet-crude flow"
+                  unit="bbl/day"
+                  value={fields.flowBblPerDay}
+                  onChange={set("flowBblPerDay")}
+                  error={showErrors ? errors.flowBblPerDay : undefined}
+                  placeholder="35,000"
+                />
+                <NumberField
+                  label="Chemical price"
+                  unit="KD/L"
+                  value={fields.priceKdPerL}
+                  onChange={set("priceKdPerL")}
+                  error={showErrors ? errors.priceKdPerL : undefined}
+                  placeholder="2.2"
+                />
               </div>
+            </FieldGroup>
+
+            <FieldGroup title="Latest lab results">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <NumberField
+                  label="Outlet BS&W (water & sediment)"
+                  unit="% vol"
+                  value={fields.bswPct}
+                  onChange={set("bswPct")}
+                  error={showErrors ? errors.bswPct : undefined}
+                  placeholder="0.12"
+                />
+                <NumberField
+                  label="Outlet salt"
+                  unit="PTB"
+                  value={fields.saltPtb}
+                  onChange={set("saltPtb")}
+                  error={showErrors ? errors.saltPtb : undefined}
+                  placeholder="4"
+                />
+              </div>
+            </FieldGroup>
+
+            <div className="rounded-lg bg-surface-raised p-4 space-y-2 text-xs leading-[18px] text-muted-foreground">
+              <p>
+                <span className="text-foreground font-medium">Dose (ppm)</span> = pump rate (L/day) ÷ (crude flow
+                (bbl/day) × 158.99 L/bbl) × 1,000,000
+              </p>
+              <p>
+                Spec: BS&amp;W &lt; {DEFAULT_SPEC.bswSpecPct} % vol, salt &lt; {DEFAULT_SPEC.saltSpecPtb} PTB. Safety
+                margin {DEFAULT_SPEC.safetyMarginFraction * 100} % below spec. PTB = pounds of salt per 1,000 barrels.
+              </p>
             </div>
           </div>
         </Panel>
@@ -224,82 +234,87 @@ export function DoseCheckClient() {
           aside={result ? <StatusBadge tone={STATUS_TONE[result.status]}>{STATUS_LABEL[result.status]}</StatusBadge> : null}
         >
           {isEmpty ? (
-            <EmptyOutput>Enter values or load a sample to see the result.</EmptyOutput>
+            <EmptyOutput>
+              <div className="flex flex-col items-start gap-4">
+                <span>Enter values or load a sample to see the result.</span>
+                <Button onClick={loadSample} className="h-9 rounded-lg px-4 hover:bg-primary-hover">
+                  Load sample
+                </Button>
+              </div>
+            </EmptyOutput>
           ) : !result ? (
             <EmptyOutput>Fix the highlighted inputs to see the result.</EmptyOutput>
           ) : (
-            <div className="space-y-6">
-              <KeyFigureGroup>
-                <KeyFigure
-                  label="Actual dose"
-                  value={fmtNum(result.doseppm, 1)}
-                  unit="ppm"
-                  hint={point.band ? `Band ${point.band.minppm}–${point.band.maxppm} ppm` : "No band yet"}
-                />
-                <KeyFigure
-                  label="Chemical cost"
-                  value={fmtNum(result.annualCostKd, 0)}
-                  unit="KD/yr"
-                  hint={`${fmtNum(input.rateLPerDay, 0)} L/day × KD ${input.priceKdPerL}/L × 365`}
-                />
-                <KeyFigure
-                  label="Potential saving"
-                  value={result.potentialSavingKdPerYear !== null ? fmtNum(result.potentialSavingKdPerYear, 0) : "–"}
-                  unit={result.potentialSavingKdPerYear !== null ? "KD/yr" : undefined}
-                  hint={
-                    result.potentialSavingKdPerYear !== null
+            <div className="space-y-8">
+              <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] sm:items-end">
+                <div>
+                  <div className="text-[13px] font-medium text-muted-foreground">Actual dose</div>
+                  <div className="mt-2 flex items-baseline gap-2 tabular-nums">
+                    <span className="text-[56px] leading-[56px] font-semibold tracking-[-0.03em]">
+                      {fmtNum(result.doseppm, 1)}
+                    </span>
+                    <span className="text-base font-medium text-muted-foreground">ppm</span>
+                  </div>
+                </div>
+                {point.band ? (
+                  <BandGauge doseppm={result.doseppm} band={point.band} tone={STATUS_TONE[result.status]} />
+                ) : (
+                  <p className="text-xs text-muted-foreground">No validated band yet for this point.</p>
+                )}
+              </div>
+
+              <div className="grid rounded-xl bg-surface-raised sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-border">
+                <div className="p-5">
+                  <div className="text-[13px] font-medium text-muted-foreground">Annual chemical cost</div>
+                  <div className="mt-1.5 text-[28px] leading-9 font-semibold tracking-[-0.02em] tabular-nums">
+                    {fmtNum(result.annualCostKd, 0)}{" "}
+                    <span className="text-sm font-medium tracking-normal text-muted-foreground">KD/yr</span>
+                  </div>
+                  <div className="mt-1 text-xs leading-4 text-muted-foreground">
+                    {fmtNum(input.rateLPerDay, 0)} L/day × KD {input.priceKdPerL}/L × 365
+                  </div>
+                </div>
+                <div className="p-5">
+                  <div className="text-[13px] font-medium text-muted-foreground">Potential saving</div>
+                  <div className="mt-1.5 text-[28px] leading-9 font-semibold tracking-[-0.02em] tabular-nums">
+                    {result.potentialSavingKdPerYear !== null ? fmtNum(result.potentialSavingKdPerYear, 0) : "–"}{" "}
+                    {result.potentialSavingKdPerYear !== null ? (
+                      <span className="text-sm font-medium tracking-normal text-muted-foreground">KD/yr</span>
+                    ) : null}
+                  </div>
+                  <div className="mt-1 text-xs leading-4 text-muted-foreground">
+                    {result.potentialSavingKdPerYear !== null
                       ? `If trimmed to ${point.band?.maxppm} ppm (${fmtNum(result.rateAtBandMaxLPerDay ?? 0, 0)} L/day) with quality in spec. Needs a step-down trial to prove.`
-                      : "Only shown when overdosed and quality is in spec with margin."
-                  }
-                />
-              </KeyFigureGroup>
+                      : "Only shown when overdosed and quality is in spec with margin."}
+                  </div>
+                </div>
+              </div>
 
-              <p className="text-sm leading-[22px]">{result.reason}</p>
+              <p className="flex gap-3 text-sm leading-[22px] text-pretty">
+                <Info className="size-4 mt-[3px] shrink-0 text-primary-hover" aria-hidden />
+                <span>{result.reason}</span>
+              </p>
 
-              <div>
-                <h3 className="text-[13px] font-medium text-muted-foreground mb-2">Quality vs spec (lab result entered)</h3>
-                <table className="w-full text-sm">
-                  <thead className="text-xs font-medium text-muted-foreground">
-                    <tr className="border-b border-border">
-                      <th className="text-left font-medium h-9">Metric</th>
-                      <th className="text-right font-medium h-9">Result</th>
-                      <th className="text-right font-medium h-9 hidden sm:table-cell">Spec</th>
-                      <th className="text-right font-medium h-9 hidden sm:table-cell">Aim (with margin)</th>
-                      <th className="w-28 h-9 pl-4 hidden sm:table-cell">
-                        <span className="sr-only">Meter</span>
-                      </th>
-                      <th className="text-right font-medium h-9">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody className="tabular-nums">
-                    {[
-                      { name: "BS&W", unit: "% vol", m: result.quality.bsw, d: 2 },
-                      { name: "Salt", unit: "PTB", m: result.quality.salt, d: 1 },
-                    ].map((row) => (
-                      <tr key={row.name} className="border-b border-border h-11">
-                        <td className="font-medium">{row.name}</td>
-                        <td className="text-right">
-                          {fmtNum(row.m.value, row.d)} <span className="text-muted-foreground">{row.unit}</span>
-                          <div className="sm:hidden text-xs leading-4 text-muted-foreground">
-                            spec &lt; {fmtNum(row.m.spec, row.d)} · aim ≤ {fmtNum(row.m.target, row.d)}
-                          </div>
-                        </td>
-                        <td className="text-right text-muted-foreground hidden sm:table-cell">
-                          &lt; {fmtNum(row.m.spec, row.d)}
-                        </td>
-                        <td className="text-right text-muted-foreground hidden sm:table-cell">
-                          ≤ {fmtNum(row.m.target, row.d)}
-                        </td>
-                        <td className="pl-4 hidden sm:table-cell">
-                          <SpecMeter value={row.m.value} spec={row.m.spec} tone={QUALITY_TONE[row.m.level]} />
-                        </td>
-                        <td className="text-right">
-                          <StatusBadge tone={QUALITY_TONE[row.m.level]}>{QUALITY_LABEL[row.m.level]}</StatusBadge>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              <div className="space-y-6 border-t border-border pt-6">
+                <h3 className="text-[13px] font-medium text-muted-foreground">Quality vs spec (lab result entered)</h3>
+                {[
+                  { name: "BS&W", unit: "% vol", m: result.quality.bsw, d: 2 },
+                  { name: "Salt", unit: "PTB", m: result.quality.salt, d: 1 },
+                ].map((row) => (
+                  <QualityBar
+                    key={row.name}
+                    name={row.name}
+                    value={fmtNum(row.m.value, row.d)}
+                    unit={row.unit}
+                    numeric={row.m.value}
+                    spec={row.m.spec}
+                    target={row.m.target}
+                    specText={`< ${fmtNum(row.m.spec, row.d)}`}
+                    aimText={`≤ ${fmtNum(row.m.target, row.d)}`}
+                    tone={QUALITY_TONE[row.m.level]}
+                    badge={<StatusBadge tone={QUALITY_TONE[row.m.level]}>{QUALITY_LABEL[row.m.level]}</StatusBadge>}
+                  />
+                ))}
               </div>
 
               {result.rateAtBandMidLPerDay !== null ? (
@@ -314,5 +329,14 @@ export function DoseCheckClient() {
         </Panel>
       }
     />
+  );
+}
+
+function FieldGroup({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <fieldset>
+      <legend className="mb-3 text-[13px] font-semibold text-foreground">{title}</legend>
+      {children}
+    </fieldset>
   );
 }

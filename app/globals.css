@@ -116,5 +116,9 @@
   }
   html {
     @apply font-sans;
+    scrollbar-color: var(--hairline-strong) var(--background);
+  }
+  ::selection {
+    background: rgba(76, 141, 255, 0.35);
   }
 }
