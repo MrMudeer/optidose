@@ -1,5 +1,8 @@
-import { FeaturePlaceholder } from "@/components/feature-placeholder";
+import type { Metadata } from "next";
+import { DoseCheckClient } from "./dose-check-client";
+
+export const metadata: Metadata = { title: "Dose Check · OPTIDOSE" };
 
 export default function Page() {
-  return <FeaturePlaceholder href="/dose-check" />;
+  return <DoseCheckClient />;
 }

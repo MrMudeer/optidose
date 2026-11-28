@@ -1,0 +1,48 @@
+{
+  "_note": "Illustrative data. Not real field results.",
+  "gatheringCentre": "GC-7",
+  "points": [
+    {
+      "id": "gc7-manifold-a",
+      "name": "GC-7 Manifold A",
+      "band": { "minppm": 20, "maxppm": 24 },
+      "referenceFlowBblPerDay": 28000,
+      "latest": { "rateLPerDay": 100, "flowBblPerDay": 28000, "bswPct": 0.18, "saltPtb": 5, "priceKdPerL": 2.2 }
+    },
+    {
+      "id": "gc7-manifold-b",
+      "name": "GC-7 Manifold B",
+      "band": { "minppm": 22, "maxppm": 26 },
+      "referenceFlowBblPerDay": 35000,
+      "latest": { "rateLPerDay": 200, "flowBblPerDay": 35000, "bswPct": 0.12, "saltPtb": 4, "priceKdPerL": 2.2 }
+    },
+    {
+      "id": "gc7-manifold-c",
+      "name": "GC-7 Manifold C",
+      "band": { "minppm": 25, "maxppm": 30 },
+      "referenceFlowBblPerDay": 22000,
+      "latest": { "rateLPerDay": 72, "flowBblPerDay": 22000, "bswPct": 0.78, "saltPtb": 13, "priceKdPerL": 2.2 }
+    },
+    {
+      "id": "gc7-flowline-d",
+      "name": "GC-7 Flowline D",
+      "band": { "minppm": 18, "maxppm": 22 },
+      "referenceFlowBblPerDay": 15000,
+      "latest": { "rateLPerDay": 48, "flowBblPerDay": 19500, "bswPct": 0.62, "saltPtb": 9, "priceKdPerL": 2.6 }
+    },
+    {
+      "id": "gc7-desalter-inlet",
+      "name": "GC-7 Desalter Inlet",
+      "band": { "minppm": 28, "maxppm": 34 },
+      "referenceFlowBblPerDay": 60000,
+      "latest": { "rateLPerDay": 420, "flowBblPerDay": 60000, "bswPct": 0.71, "saltPtb": 12, "priceKdPerL": 3.0 }
+    },
+    {
+      "id": "gc7-new-well-e",
+      "name": "GC-7 New Well E (no band yet)",
+      "band": null,
+      "referenceFlowBblPerDay": null,
+      "latest": { "rateLPerDay": 40, "flowBblPerDay": 9000, "bswPct": 0.3, "saltPtb": 6, "priceKdPerL": 2.2 }
+    }
+  ]
+}
