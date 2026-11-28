@@ -102,7 +102,7 @@ export function SweetSpotClient() {
     ? assessQuality(result.qualityAtRecommended.bswPct, result.qualityAtRecommended.saltPtb, DEFAULT_SPEC)
     : null;
   const stepDownQuery = result?.ok
-    ? `point=${encodeURIComponent(point.id)}&doseppm=${result.recommendedDoseppm}&current=${encodeURIComponent(String(current))}`
+    ? `point=${encodeURIComponent(point.id)}&doseppm=${result.recommendedDoseppm}&current=${current}&flow=${parseNumber(ctx.flow)}&price=${parseNumber(ctx.price)}`
     : undefined;
 
   return (

@@ -51,7 +51,7 @@ export class AiError extends Error {
 
 let client: Anthropic | null = null;
 function getClient(): Anthropic {
-  client ??= new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY, maxRetries: 1 });
+  client ??= new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY, maxRetries: 0 });
   return client;
 }
 
@@ -78,11 +78,14 @@ async function generateJsonOpenRouter(req: AiJsonRequest): Promise<unknown> {
     content.push({ type: "image_url", image_url: { url: `data:${img.mimeType};base64,${img.base64Data}` } });
   }
 
+  // One deadline for the whole call, including reading the response body.
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), req.timeoutMs ?? 60_000);
-  let res: Response;
+  let data: {
+    choices?: { finish_reason?: string; message?: { content?: string | null; refusal?: string | null } }[];
+  };
   try {
-    res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+    const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
@@ -101,7 +104,13 @@ async function generateJsonOpenRouter(req: AiJsonRequest): Promise<unknown> {
       }),
       signal: controller.signal,
     });
+    if (!res.ok) {
+      console.error("AI provider error", res.status, (await res.text()).slice(0, 300));
+      throw new AiError(`AI provider error (HTTP ${res.status}).`, "provider_error");
+    }
+    data = (await res.json()) as typeof data;
   } catch (err) {
+    if (err instanceof AiError) throw err;
     if ((err as Error).name === "AbortError") {
       throw new AiError("The AI took too long to answer. Please try again.", "timeout");
     }
@@ -109,14 +118,6 @@ async function generateJsonOpenRouter(req: AiJsonRequest): Promise<unknown> {
   } finally {
     clearTimeout(timer);
   }
-
-  if (!res.ok) {
-    console.error("AI provider error", res.status, (await res.text()).slice(0, 300));
-    throw new AiError(`AI provider error (HTTP ${res.status}).`, "provider_error");
-  }
-  const data = (await res.json()) as {
-    choices?: { finish_reason?: string; message?: { content?: string | null; refusal?: string | null } }[];
-  };
   const choice = data.choices?.[0];
   if (choice?.message?.refusal || choice?.finish_reason === "refusal") {
     throw new AiError("The AI declined to read this input.", "refused");

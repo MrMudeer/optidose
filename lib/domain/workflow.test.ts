@@ -182,3 +182,53 @@ describe("screening model", () => {
     expect(validateScreening({ ...S, priceKdPerL: null })).toEqual({});
   });
 });
+
+describe("review fixes (sweet spot and settings)", () => {
+  it("salt-only failure above the run is not called over-treat on the BS&W curve", () => {
+    const rows: HistoryRow[] = [
+      { doseppm: 20, bswPct: 0.8, saltPtb: 12 },
+      { doseppm: 24, bswPct: 0.25, saltPtb: 6 },
+      { doseppm: 28, bswPct: 0.2, saltPtb: 5 },
+      { doseppm: 32, bswPct: 0.2, saltPtb: 5 },
+      { doseppm: 36, bswPct: 0.22, saltPtb: 9 },
+    ];
+    const r = findSweetSpot(rows, DEFAULT_SPEC, CTX);
+    expect(r.ok && r.recommendedDoseppm).toBe(24);
+    expect(r.ok && r.uShaped).toBe(false);
+  });
+
+  it("an untested gap ends the passing run", () => {
+    const rows: HistoryRow[] = [
+      { doseppm: 20, bswPct: 0.8, saltPtb: 12 },
+      { doseppm: 25, bswPct: 0.25, saltPtb: 6 },
+      { doseppm: 28, bswPct: 0.2, saltPtb: 5 },
+      { doseppm: 30, bswPct: 0.2, saltPtb: 5 },
+      { doseppm: 55, bswPct: 0.2, saltPtb: 5 },
+    ];
+    const r = findSweetSpot(rows, DEFAULT_SPEC, CTX);
+    expect(r.ok && r.passingRun).toEqual({ fromppm: 25, toppm: 30 });
+  });
+
+  it("zero margins are rejected", () => {
+    expect(validateSpec({ ...DEFAULT_SPEC, bswMarginPctPoints: 0 })).not.toBeNull();
+    expect(validateSpec({ ...DEFAULT_SPEC, saltMarginFraction: 0 })).not.toBeNull();
+  });
+});
+
+describe("sample used on the Dose Advisor page", () => {
+  it("predicts 28.5 ppm, close to Sweet Spot's 28 ppm for GC-4 Manifold A", () => {
+    const r = screenDose({
+      inletWaterPct: 25,
+      viscosityCp: 30,
+      sampleTempC: 40,
+      waterSalinityMgL: 150_000,
+      apiGravity: 28,
+      productionBblPerDay: 40_000,
+      separatorTempC: 60,
+      separationTimeMin: 30,
+      currentDoseppm: 45,
+      priceKdPerL: 2.2,
+    });
+    expect(r.suggestedDoseppm).toBe(28.5);
+  });
+});

@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { QuickCheckClient } from "./quick-check-client";
+import { AdvisorFormClient } from "./advisor-form-client";
 
 export const metadata: Metadata = { title: "Dose Advisor · OPTIDOSE" };
 
 export default function Page() {
   return (
     <Suspense>
-      <QuickCheckClient />
+      <AdvisorFormClient />
     </Suspense>
   );
 }

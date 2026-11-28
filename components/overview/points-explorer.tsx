@@ -60,7 +60,7 @@ export function PointsExplorer({ rows, initialId }: { rows: PointRow[]; initialI
             <p className="text-xs text-muted-foreground">Latest lab result per point · select a row for details</p>
           </div>
           <Link href="/dose-advisor" className="text-sm font-medium text-primary hover:underline underline-offset-4">
-            Open Dose Check
+            New dose analysis
           </Link>
         </header>
         <div className="overflow-x-auto">
@@ -171,10 +171,10 @@ export function PointsExplorer({ rows, initialId }: { rows: PointRow[]; initialI
         <p className="px-6 pt-3 text-xs leading-[18px] text-muted-foreground text-pretty">{sel.reason}</p>
         <div className="p-6 pt-5">
           <Link
-            href="/dose-advisor"
+            href={`/sweet-spot?point=${encodeURIComponent(sel.id)}`}
             className="flex h-11 items-center justify-center gap-2 rounded-xl bg-primary text-sm font-semibold text-primary-foreground transition-colors duration-150 ease-out hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
-            Open Dose Check
+            Find sweet spot
             <ArrowRight className="size-4" aria-hidden />
           </Link>
         </div>

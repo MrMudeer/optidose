@@ -49,32 +49,6 @@ export function StepBar({ current, pointId, stepDownQuery }: { current: Workflow
   );
 }
 
-/** Sub-tabs inside step 1. */
-export function AdvisorTabs({ active, pointId }: { active: "quick" | "new"; pointId: string }) {
-  const tabs = [
-    { key: "quick" as const, label: "Quick check", href: `/dose-advisor?point=${encodeURIComponent(pointId)}` },
-    { key: "new" as const, label: "New analysis", href: "/dose-advisor/new-analysis" },
-  ];
-  return (
-    <div role="tablist" aria-label="Dose Advisor" className="inline-flex rounded-xl bg-surface-raised p-1">
-      {tabs.map((t) => (
-        <Link
-          key={t.key}
-          role="tab"
-          aria-selected={active === t.key}
-          href={t.href}
-          className={cn(
-            "flex h-9 items-center rounded-lg px-4 text-sm font-medium text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground",
-            active === t.key && "bg-card text-foreground shadow-[0_1px_2px_rgba(15,27,45,0.08)]",
-          )}
-        >
-          {t.label}
-        </Link>
-      ))}
-    </div>
-  );
-}
-
 export function Notice({ children }: { children: React.ReactNode }) {
   return (
     <p role="status" className="rounded-xl bg-primary-soft px-4 py-3 text-sm text-foreground ring-1 ring-primary/20">

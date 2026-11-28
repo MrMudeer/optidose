@@ -33,8 +33,8 @@ export function saltAimPtb(spec: SpecSettings): number {
 /** Returns an error message for impossible settings (e.g. a margin that leaves no room under spec), else null. */
 export function validateSpec(spec: SpecSettings): string | null {
   if (!(spec.bswSpecPct > 0) || !(spec.saltSpecPtb > 0)) return "Spec limits must be above 0.";
-  if (!(spec.bswMarginPctPoints >= 0) || !(spec.saltMarginFraction >= 0) || spec.saltMarginFraction >= 1) {
-    return "Safety margins must be 0 or more (salt margin below 100 %).";
+  if (!(spec.bswMarginPctPoints > 0) || !(spec.saltMarginFraction > 0) || spec.saltMarginFraction >= 1) {
+    return "Safety margins must be above 0 (salt margin below 100 %).";
   }
   if (!(bswAimPct(spec) > 0)) return "The BS&W safety margin leaves no room below spec.";
   return null;

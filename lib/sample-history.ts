@@ -49,12 +49,39 @@ export const serverHistorySnapshot = () => "[]";
 export function parseHistory(raw: string): SavedAnalysis[] {
   try {
     const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as SavedAnalysis[]).filter((e) => e && typeof e.id === "string") : [];
+    return Array.isArray(parsed) ? parsed.filter(isEntry) : [];
   } catch {
     return [];
   }
 }
 
+function isEntry(e: unknown): e is SavedAnalysis {
+  if (!e || typeof e !== "object") return false;
+  const x = e as Partial<SavedAnalysis>;
+  const s = x.summary as Partial<SavedAnalysis["summary"]> | undefined;
+  return (
+    typeof x.id === "string" &&
+    typeof x.savedAt === "string" &&
+    !!x.fields &&
+    typeof x.fields === "object" &&
+    !!s &&
+    typeof s.sampleId === "string" &&
+    typeof s.well === "string" &&
+    typeof s.currentDoseppm === "number" &&
+    typeof s.suggestedDoseppm === "number"
+  );
+}
+
 export function notifyHistoryChanged() {
   window.dispatchEvent(new Event(EVENT));
+}
+
+/** Build a new history entry (id and timestamp are created here, at save time). */
+export function newEntry(fields: Record<string, string>, summary: SavedAnalysis["summary"]): SavedAnalysis {
+  return {
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    savedAt: new Date().toISOString(),
+    fields,
+    summary,
+  };
 }

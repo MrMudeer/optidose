@@ -30,25 +30,28 @@ function supportedTarget(point: Point): number | null {
   return r.ok ? r.recommendedDoseppm : null;
 }
 
-function fieldsFor(point: Point, target: number | null, current: number | null): Fields {
+type Overrides = { target: number | null; current: number | null; flow: number | null; price: number | null };
+const NO_OVERRIDES: Overrides = { target: null, current: null, flow: null, price: null };
+
+function fieldsFor(point: Point, o: Overrides): Fields {
   const c = currentFor(point);
-  const t = target ?? supportedTarget(point);
+  const t = o.target ?? supportedTarget(point);
   return {
-    current: fmtNum(current ?? c.doseppm, 1),
+    current: fmtNum(o.current ?? c.doseppm, 1),
     target: t !== null ? String(t) : "",
     floor: t !== null ? String(t) : "",
     step: "10",
     hold: "3",
-    flow: fmtNum(c.flowBblPerDay, 0),
-    price: String(c.priceKdPerL),
+    flow: fmtNum(o.flow ?? c.flowBblPerDay, 0),
+    price: String(o.price ?? c.priceKdPerL),
   };
 }
 
 /** URL numbers are unverified input: accept only finite positive values in range. */
-function urlNumber(v: string | null): number | null {
+function urlNumber(v: string | null, max = 1000): number | null {
   if (v === null) return null;
   const n = Number(v);
-  return Number.isFinite(n) && n > 0 && n <= 1000 ? n : null;
+  return Number.isFinite(n) && n > 0 && n <= max ? n : null;
 }
 
 export function StepDownClient() {
@@ -57,17 +60,26 @@ export function StepDownClient() {
   const pathname = usePathname();
   const [initial] = useState(() => {
     const r = resolvePoint(searchParams.get("point"));
-    return { ...r, target: urlNumber(searchParams.get("doseppm")), current: urlNumber(searchParams.get("current")) };
+    // Values from the link are only used for a known point (they come from Sweet Spot); otherwise start from the sample.
+    const o: Overrides = r.unknown
+      ? NO_OVERRIDES
+      : {
+          target: urlNumber(searchParams.get("doseppm")),
+          current: urlNumber(searchParams.get("current")),
+          flow: urlNumber(searchParams.get("flow"), 2_000_000),
+          price: urlNumber(searchParams.get("price"), 100),
+        };
+    return { ...r, o };
   });
   const [pointId, setPointId] = useState(initial.point.id);
-  const [fields, setFields] = useState<Fields>(() => fieldsFor(initial.point, initial.target, initial.current));
+  const [fields, setFields] = useState<Fields>(() => fieldsFor(initial.point, initial.o));
   const [unknownNotice, setUnknownNotice] = useState(initial.unknown);
   const point = POINTS.find((p) => p.id === pointId) ?? POINTS[0];
   const set = (k: keyof Fields) => (v: string) => setFields((f) => ({ ...f, [k]: v }));
 
   const selectPoint = (p: Point) => {
     setPointId(p.id);
-    setFields(fieldsFor(p, null, null));
+    setFields(fieldsFor(p, NO_OVERRIDES));
     setUnknownNotice(false);
     router.replace(`${pathname}?point=${encodeURIComponent(p.id)}`, { scroll: false });
   };
@@ -209,7 +221,7 @@ export function StepDownClient() {
                       </thead>
                       <tbody>
                         <tr className="border-b border-border h-11 text-muted-foreground">
-                          <td>Start (approved baseline)</td>
+                          <td>Start (current dose)</td>
                           <td className="text-right">{fmtNum(input.currentDoseppm, 1)}</td>
                           <td className="text-right">{fmtNum(plan.startRateLPerDay, 0)}</td>
                           <td className="text-right">–</td>
@@ -242,7 +254,7 @@ export function StepDownClient() {
                   <Rule icon={Undo2} title="Roll back">
                     Any sample above the aim → go back one step. Any sample at or above spec (BS&amp;W {fmtNum(DEFAULT_SPEC.bswSpecPct, 2)} %, salt{" "}
                     {fmtNum(DEFAULT_SPEC.saltSpecPtb, 0)} PTB) → go back one step at once and alert the engineer. A roll-back
-                    from step 1 returns to the approved baseline.
+                    from step 1 returns to the current dose.
                   </Rule>
                 </div>
 

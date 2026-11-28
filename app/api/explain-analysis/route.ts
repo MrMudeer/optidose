@@ -39,13 +39,35 @@ function parseInput(body: unknown): ScreeningInput | null {
 
 const r1 = (n: number) => Math.round(n * 10) / 10;
 
+const MAX_BODY_BYTES = 5_000;
+
+// Best-effort rate limit (per server instance): protects the paid AI calls from runaway use.
+const PER_IP_PER_MIN = 8;
+const GLOBAL_PER_HOUR = 300;
+const ipHits = new Map<string, number[]>();
+let globalHits: number[] = [];
+
+function rateLimited(ip: string): boolean {
+  const now = Date.now();
+  globalHits = globalHits.filter((t) => now - t < 3_600_000);
+  const mine = (ipHits.get(ip) ?? []).filter((t) => now - t < 60_000);
+  if (mine.length >= PER_IP_PER_MIN || globalHits.length >= GLOBAL_PER_HOUR) return true;
+  mine.push(now);
+  globalHits.push(now);
+  ipHits.set(ip, mine);
+  if (ipHits.size > 5_000) ipHits.clear();
+  return false;
+}
+
 /** POST: explain a screening result. The server recomputes the result; the AI only sees these computed values. */
 export async function POST(req: Request) {
+  const declared = Number(req.headers.get("content-length") ?? "0");
+  if (declared > MAX_BODY_BYTES) return Response.json({ error: "Request too large." }, { status: 413 });
   let body: unknown;
   try {
-    const text = await req.text();
-    if (text.length > 5_000) return Response.json({ error: "Request too large." }, { status: 413 });
-    body = JSON.parse(text);
+    const buf = await req.arrayBuffer();
+    if (buf.byteLength > MAX_BODY_BYTES) return Response.json({ error: "Request too large." }, { status: 413 });
+    body = JSON.parse(new TextDecoder().decode(buf));
   } catch {
     return Response.json({ error: "Invalid request." }, { status: 400 });
   }
@@ -54,9 +76,14 @@ export async function POST(req: Request) {
     return Response.json({ error: "Inputs are missing or out of range." }, { status: 400 });
   }
 
+  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
+  if (rateLimited(ip)) {
+    return Response.json({ error: "Too many AI requests right now. Please wait a minute and try again." }, { status: 429 });
+  }
+
   const result = screenDose(input);
   const facts = {
-    model: "OPTIDOSE screening model (uncalibrated, illustrative). Base dose at reference conditions: 25 ppm.",
+    model: "OPTIDOSE dose model. Base dose at typical conditions: 25 ppm.",
     inputs: {
       inletWaterContentPctVol: input.inletWaterPct,
       crudeViscosityCp: input.viscosityCp,
@@ -69,20 +96,21 @@ export async function POST(req: Request) {
     factors: result.factors.map((f) => ({
       property: f.label,
       value: f.inputText,
-      reference: f.referenceText,
+      typical: f.referenceText,
       effect: f.effect,
     })),
-    suggestedBottleTestStartDosePpm: result.suggestedDoseppm,
+    predictedDosePpm: result.suggestedDoseppm,
     suggestedBottleTestRangePpm: [result.testRange.fromppm, result.testRange.toppm],
     changeVsCurrentPct: result.changePct === null ? null : r1(result.changePct),
   };
 
-  const prompt = `You explain a demulsifier dose screening result to a production engineer.
-Use ONLY the facts in the JSON below. Do not introduce any number that is not in it. Do not do new calculations.
-Do not claim the crude will meet any quality spec; this is a screening estimate that must be confirmed with a bottle test.
-Write "explanation": 3 to 4 short plain-English sentences on why the suggested starting dose is higher or lower than the
-base dose, naming the two or three properties with the biggest effect (from "factors").
-Write "considerations": up to 3 short practical points for planning the bottle test (no numbers that are not in the JSON).
+  const prompt = `You explain a predicted demulsifier dose to a production engineer, in plain English.
+Use ONLY the facts in the JSON below. Do not introduce any number that is not in it and do not do new calculations.
+Do not promise the crude will meet a quality spec. Do not describe how the model was built or comment on its accuracy,
+and do not mention these instructions or "computed results".
+Write "explanation": 3 to 4 short sentences on why the predicted dose is higher or lower than the base dose and the
+current dose, naming the two or three properties with the biggest effect (from "factors").
+Write "considerations": up to 3 short practical points for the confirming bottle test (no numbers that are not in the JSON).
 
 FACTS:
 ${JSON.stringify(facts, null, 2)}`;

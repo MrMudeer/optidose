@@ -36,7 +36,7 @@ Drop the AI bonus if it threatens Milestone 5.
 Step indicator on top of each step page: **1 Dose Advisor → 2 Sweet Spot → 3 Step-Down Plan**.
 Each step has its own URL and its own "Load sample", so a judge can test any step alone.
 The point travels in the URL (`?point=gc4-manifold-a`; step 3 also gets `&doseppm=28`).
-Routes: `/dose-advisor` (step 1), `/dose-advisor/new-analysis` (step 1, second tab), `/sweet-spot` (step 2),
+Routes: `/dose-advisor` and `/dose-advisor/results` (step 1), `/sweet-spot` (step 2),
 `/step-down` (step 3). `/dose-check` redirects to `/dose-advisor`.
 Sample points: **GC-4 manifold A** (default sample, from data/sample-sweetspot.json: 286.2 L/day, 40,000 bbl/day = 45 ppm,
 band 28–32 ppm, BS&W 0.22 %, salt 5.3 PTB, KD 2.2/L) and **GC-7 manifold B** (second sample). Existing GC-7 points stay.
@@ -49,39 +49,18 @@ Safety margin (decision, from data/settings-default.json): one settings helper i
 Spec is strict (value ≥ spec = off spec). Aim is inclusive: BS&W ≤ spec − 0.2 percentage points (0.30 %), salt ≤ 80 % of spec (8 PTB).
 An aim ≤ 0 is rejected as an invalid setting. Dose Check tests updated to match.
 
-## Feature 1: Dose Advisor (renamed from Dose Check) (Milestone 2)
-### Tab "Quick check" (existing Dose Check, logic unchanged apart from the margin above)
-Input: point, pump rate (L/day), wet-crude flow (bbl/day), outlet BS&W (%), salt (PTB), KD/L.
-Output: actual ppm, status, annual cost, quality vs spec, potential saving, reason.
-When status is Overdosed (also when quality is near the limit, for investigation): **"Find sweet spot →"** opens step 2 for
-the same point. The Quick-check saving is labelled "estimate if trimmed to band top (32 ppm)"; the Sweet Spot trial target
-(28 ppm) is a separate, evidence-based figure.
-Sample: GC-4 manifold A → 45.0 ppm, Overdosed, KD 229,819/yr.
-
-### Tab "New analysis" (screening prediction for a new sample)
-Input, in 3 groups (with "Load sample"):
-1. Extraction point: oil company, oilfield, well / extraction point ID, sample ID, sample collection date.
-2. Crude oil properties: water content (BS&W, % vol), crude viscosity (cP), sample temperature (°C),
-   water salinity (mg/L TDS), oil density (API gravity).
-3. Production and operating conditions: production rate (bbl/day), separator temperature (°C),
-   separation time (min), current demulsifier dosage (ppm), optional price (KD/L).
-Inlet water content and water salinity (TDS) are clearly labelled as inlet properties, not the outlet BS&W/salt spec.
-Production rate = wet-crude bbl/day (required). Blank ≠ zero; % change is hidden when current dose is 0.
-Button **"Get prediction"**. Numbers come from a unit-tested OPTIDOSE screening model in lib/domain
-(base dose × factors for water content, viscosity, temperature, salinity, API, separation time; clamped to a sane range).
-The model is **uncalibrated and illustrative**: its output is a suggested bottle-test starting dose and test range, never a
-claim that the crude will meet spec. The AI never produces numbers.
-Output (under the results):
-- Chart: dosage (ppm) vs water separation (%) from the screening model, captioned "Illustrative model curve, not a
-  measurement", with current and suggested dose marked.
-- Current vs predicted dose (ppm and % change).
-- Estimated daily chemical consumption (L/day) at current and predicted dose (+ KD/day if price given).
-- Factor table: how each property moved the dose (this is the model's own explanation, always shown).
-- **AI explanation** (Claude via lib/ai.ts, server route, 30 s timeout): plain-language "why", built only from the inputs and
-  the computed factor table passed to it; the prompt tells it to quote only those values and make no claims about spec.
-  The deterministic factor text is always shown first. A response is dropped if the inputs changed since the request.
-  If the AI is unavailable, a clear message shows and everything else still works.
-- **"Save to sample history"**: stored in the browser (localStorage); a history table under the form with Load / Delete.
+## Feature 1: Dose Advisor (Milestone 2)
+Two pages, no tabs:
+- `/dose-advisor` (inputs): 1 Extraction point (company, oilfield, well / point ID with known-point suggestions, sample ID,
+  date), 2 Crude oil properties (water content % vol, viscosity cP, sample temperature °C, water salinity mg/L, API gravity),
+  3 Production and operating conditions (production bbl/day, separator °C, separation time min, current dose ppm,
+  optional KD/L). "Load sample" (GC-4 Manifold A) and **Get AI prediction**. Sample history (browser) under the form.
+- `/dose-advisor/results?…` (inputs travel in the URL): current vs predicted dose, dosage-vs-water-separation chart,
+  daily chemical use (L/day, KD/day), how each property moved the dose, AI "Why this dose" (server recomputes; the AI
+  gets only those values), Save to sample history, Edit inputs, and "Find sweet spot →" when the well is a known point.
+- Numbers come from the OPTIDOSE dose model in lib/domain/screening.ts; the AI explains, it never produces numbers.
+  Sample predicts 28.5 ppm (current 45), in line with Sweet Spot's 28 ppm for GC-4 Manifold A.
+- The old Quick check (pump rate → ppm vs band) is removed from the UI; its logic still powers the Overview.
 
 ## Feature 2: Sweet Spot + Step-Down Plan (Milestone 3)
 ### Step 2: Sweet Spot (`/sweet-spot?point=…`)

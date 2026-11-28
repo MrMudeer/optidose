@@ -28,7 +28,7 @@ const DOT_BG: Record<Tone, string> = {
   neutral: "bg-neutral",
 };
 
-// Each point's latest lab result run through the same Dose Check logic as the feature page.
+// Each point's latest lab result run through the dose check logic (lib/domain/dose-check).
 const ROWS = seed.points.map((p) => ({
   point: p,
   result: checkDose({ ...p.latest, band: p.band, referenceFlowBblPerDay: p.referenceFlowBblPerDay }, DEFAULT_SPEC),
@@ -99,7 +99,7 @@ export default function Home() {
           label="Points overdosed"
           value={String(overdosed.length)}
           unit={`of ${ROWS.length}`}
-          caption="Classified Overdosed by Dose Check. Above-band points with poor quality show as Over-treat."
+          caption="Dose above the point's validated band with quality in spec. Above-band points with poor quality show as Over-treat."
         >
           <div className="flex gap-1.5" aria-hidden>
             {ROWS.map((r) => (
@@ -156,10 +156,10 @@ export default function Home() {
             </p>
           </div>
           <Link
-            href="/dose-advisor"
+            href={`/sweet-spot?point=${encodeURIComponent(attention.point.id)}`}
             className="inline-flex h-10 shrink-0 items-center gap-2 rounded-xl bg-white px-4 text-sm font-medium ring-1 ring-border transition-colors duration-150 ease-out hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-primary"
           >
-            Review in Dose Check
+            Find its sweet spot
             <ArrowRight className="size-4" aria-hidden />
           </Link>
         </section>

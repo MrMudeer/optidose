@@ -37,7 +37,7 @@ export type SweetSpotResult =
       supportingDoses: number[];
       /** Continuous run of passing doses that contains the recommendation. */
       passingRun: { fromppm: number; toppm: number };
-      /** True only when a failing dose exists above the passing run (over-treat seen). */
+      /** True only when BS&W itself fails at a tested dose above the passing run (over-treat seen on the plotted metric). */
       uShaped: boolean;
       confidence: Confidence;
       confidenceReason: string;
@@ -62,6 +62,8 @@ export type SweetSpotResult =
 export const MIN_DISTINCT_DOSES = 5;
 /** A supporting neighbour must be within this many ppm above the recommended dose. */
 export const MAX_NEIGHBOUR_GAP_PPM = 5;
+/** A passing run stops at a gap wider than this between tested doses (untested gaps are not shaded as passing). */
+export const MAX_RUN_GAP_PPM = 10;
 /** Bottle-test optimum must be within this many ppm to count as agreeing. */
 export const BOTTLE_AGREEMENT_PPM = 3;
 
@@ -147,12 +149,18 @@ export function findSweetSpot(rows: HistoryRow[], spec: SpecSettings, ctx: Sweet
 
   const rec = groups[idx];
   let runEnd = idx;
-  while (runEnd + 1 < groups.length && groups[runEnd + 1].passes) runEnd++;
+  while (
+    runEnd + 1 < groups.length &&
+    groups[runEnd + 1].passes &&
+    groups[runEnd + 1].doseppm - groups[runEnd].doseppm <= MAX_RUN_GAP_PPM
+  ) {
+    runEnd++;
+  }
   const supportingDoses = groups
     .slice(idx + 1, runEnd + 1)
     .filter((g) => g.doseppm - rec.doseppm <= MAX_NEIGHBOUR_GAP_PPM * 2)
     .map((g) => g.doseppm);
-  const uShaped = runEnd < groups.length - 1;
+  const uShaped = groups.slice(runEnd + 1).some((g) => g.maxBswPct > aimBswPct);
 
   const bt = ctx.bottleTest;
   const bottleTestAgrees =
