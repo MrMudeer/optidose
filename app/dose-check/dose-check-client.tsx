@@ -3,7 +3,16 @@
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { EmptyOutput, FeatureShell, KeyFigure, Panel, StatusBadge, type Tone } from "@/components/feature/feature-shell";
+import {
+  EmptyOutput,
+  FeatureShell,
+  KeyFigure,
+  KeyFigureGroup,
+  Panel,
+  SpecMeter,
+  StatusBadge,
+  type Tone,
+} from "@/components/feature/feature-shell";
 import { NumberField, parseNumber } from "@/components/feature/number-field";
 import seed from "@/data/injection-points.json";
 import {
@@ -15,7 +24,7 @@ import {
 } from "@/lib/domain/dose-check";
 import type { QualityLevel } from "@/lib/domain/quality";
 import { DEFAULT_SPEC } from "@/lib/domain/settings";
-import { fmtKd, fmtNum } from "@/lib/format";
+import { fmtNum } from "@/lib/format";
 
 type Point = (typeof seed.points)[number];
 const POINTS: Point[] = seed.points;
@@ -42,18 +51,16 @@ function fieldsFromPoint(p: Point): Fields {
 }
 
 const STATUS_TONE: Record<DoseStatus, Tone> = {
-  on_target: "ok",
-  overdosed: "bad",
-  underdosed: "bad",
-  over_treat_suspected: "warn",
-  wrong_rate_for_flow: "warn",
-  check_process: "warn",
-  unclassified: "muted",
+  on_target: "on-target",
+  overdosed: "overdosed",
+  underdosed: "underdosed",
+  over_treat_suspected: "overtreat",
+  wrong_rate_for_flow: "neutral",
+  check_process: "neutral",
+  unclassified: "neutral",
 };
 
-const toFigureTone = (t: Tone) => (t === "muted" ? "default" : t);
-
-const QUALITY_TONE: Record<QualityLevel, Tone> = { ok: "ok", marginal: "warn", off: "bad" };
+const QUALITY_TONE: Record<QualityLevel, Tone> = { ok: "on-target", marginal: "neutral", off: "overdosed" };
 const QUALITY_LABEL: Record<QualityLevel, string> = { ok: "In spec", marginal: "Near limit", off: "Off spec" };
 
 export function DoseCheckClient() {
@@ -101,29 +108,33 @@ export function DoseCheckClient() {
       purpose="Is this injection point getting the right amount of demulsifier? Enter the pump rate, crude flow and latest lab results to get the actual dose, its status and what it costs per year."
       actions={
         <>
-          <Button onClick={loadSample} className="rounded-sm">
+          <Button onClick={loadSample} className="h-10 rounded-lg px-4 hover:bg-primary-hover">
             Load sample
           </Button>
-          <Button variant="outline" onClick={() => setFields(EMPTY)} className="rounded-sm">
+          <Button
+            variant="secondary"
+            onClick={() => setFields(EMPTY)}
+            className="h-10 rounded-lg px-4 bg-surface-raised hover:bg-surface-overlay"
+          >
             Clear
           </Button>
         </>
       }
       input={
-        <Panel title="Input">
+        <Panel title="Inputs">
           <div className="space-y-4">
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <Label htmlFor="point" className="text-xs text-muted-foreground font-normal">
+                <Label htmlFor="point" className="text-[13px] font-medium text-muted-foreground">
                   Injection point
                 </Label>
-                <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-primary">Illustrative data</span>
+                <StatusBadge tone="neutral">Illustrative data</StatusBadge>
               </div>
               <select
                 id="point"
                 value={pointId}
                 onChange={(e) => choosePoint(e.target.value)}
-                className="h-9 w-full rounded-sm border border-input bg-muted px-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="h-10 w-full rounded-lg border border-input bg-surface-raised px-3 text-sm outline-none transition-shadow duration-150 ease-out focus-visible:ring-2 focus-visible:ring-primary"
               >
                 {POINTS.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -131,20 +142,18 @@ export function DoseCheckClient() {
                   </option>
                 ))}
               </select>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs leading-4 text-muted-foreground">
                 {point.band ? (
                   <>
                     Dose band (illustrative):{" "}
-                    <span className="font-mono text-foreground">
+                    <span className="text-foreground">
                       {point.band.minppm}–{point.band.maxppm} ppm
                     </span>
                     {point.referenceFlowBblPerDay ? (
                       <>
                         {" "}
                         · pump last set for{" "}
-                        <span className="font-mono text-foreground">
-                          {fmtNum(point.referenceFlowBblPerDay)} bbl/day
-                        </span>
+                        <span className="text-foreground">{fmtNum(point.referenceFlowBblPerDay)} bbl/day</span>
                       </>
                     ) : null}
                   </>
@@ -196,85 +205,95 @@ export function DoseCheckClient() {
                 placeholder="2.2"
               />
             </div>
-            <p className="text-xs text-muted-foreground">
-              Spec: BS&amp;W &lt; {DEFAULT_SPEC.bswSpecPct} %, salt &lt; {DEFAULT_SPEC.saltSpecPtb} PTB. Safety margin{" "}
-              {DEFAULT_SPEC.safetyMarginFraction * 100} % below spec. PTB = pounds of salt per 1,000 barrels.
-            </p>
+
+            <div className="border-t border-border pt-4 space-y-3">
+              <p className="text-xs leading-4 text-muted-foreground">
+                Spec: BS&amp;W &lt; {DEFAULT_SPEC.bswSpecPct} % vol, salt &lt; {DEFAULT_SPEC.saltSpecPtb} PTB. Safety margin{" "}
+                {DEFAULT_SPEC.safetyMarginFraction * 100} % below spec. PTB = pounds of salt per 1,000 barrels.
+              </p>
+              <div className="rounded-lg bg-surface-raised px-3 py-2.5 text-xs leading-4 text-muted-foreground">
+                Dose (ppm) = pump rate (L/day) ÷ (crude flow (bbl/day) × 158.99 L/bbl) × 1,000,000
+              </div>
+            </div>
           </div>
         </Panel>
       }
       output={
         <Panel
-          title="Output"
+          title="Result"
           aside={result ? <StatusBadge tone={STATUS_TONE[result.status]}>{STATUS_LABEL[result.status]}</StatusBadge> : null}
         >
           {isEmpty ? (
-            <EmptyOutput>
-              Click <span className="text-primary">Load sample</span> or pick an injection point to see its dose check.
-            </EmptyOutput>
+            <EmptyOutput>Enter values or load a sample to see the result.</EmptyOutput>
           ) : !result ? (
             <EmptyOutput>Fix the highlighted inputs to see the result.</EmptyOutput>
           ) : (
-            <div className="space-y-4">
-              <div className="grid gap-3 sm:grid-cols-3">
+            <div className="space-y-6">
+              <KeyFigureGroup>
                 <KeyFigure
                   label="Actual dose"
-                  value={fmtNum(result.doseppm, 2)}
+                  value={fmtNum(result.doseppm, 1)}
                   unit="ppm"
-                  tone={toFigureTone(STATUS_TONE[result.status])}
-                  hint={point.band ? `Band ${point.band.minppm}–${point.band.maxppm} ppm` : "No band"}
+                  hint={point.band ? `Band ${point.band.minppm}–${point.band.maxppm} ppm` : "No band yet"}
                 />
                 <KeyFigure
-                  label="Chemical cost per year"
-                  value={fmtKd(result.annualCostKd)}
+                  label="Chemical cost"
+                  value={fmtNum(result.annualCostKd, 0)}
+                  unit="KD/yr"
                   hint={`${fmtNum(input.rateLPerDay, 0)} L/day × KD ${input.priceKdPerL}/L × 365`}
                 />
                 <KeyFigure
-                  label="Potential saving per year"
-                  value={result.potentialSavingKdPerYear !== null ? fmtKd(result.potentialSavingKdPerYear) : "—"}
-                  tone={result.potentialSavingKdPerYear ? "primary" : "default"}
+                  label="Potential saving"
+                  value={result.potentialSavingKdPerYear !== null ? fmtNum(result.potentialSavingKdPerYear, 0) : "–"}
+                  unit={result.potentialSavingKdPerYear !== null ? "KD/yr" : undefined}
                   hint={
                     result.potentialSavingKdPerYear !== null
-                      ? `If trimmed to ${point.band?.maxppm} ppm (${fmtNum(result.rateAtBandMaxLPerDay ?? 0, 0)} L/day), quality kept in spec. Not yet proven: needs a step-down trial.`
+                      ? `If trimmed to ${point.band?.maxppm} ppm (${fmtNum(result.rateAtBandMaxLPerDay ?? 0, 0)} L/day) with quality in spec. Needs a step-down trial to prove.`
                       : "Only shown when overdosed and quality is in spec with margin."
                   }
                 />
-              </div>
+              </KeyFigureGroup>
 
-              <div className="rounded-sm border border-border bg-background/40 p-3 text-sm">
-                <span className="font-mono text-xs uppercase tracking-[0.08em] text-muted-foreground mr-2">Why</span>
-                {result.reason}
-              </div>
+              <p className="text-sm leading-[22px]">{result.reason}</p>
 
               <div>
-                <div className="text-xs text-muted-foreground mb-2">Quality vs spec (lab result entered above)</div>
-                <table className="w-full text-sm border border-border">
-                  <thead className="bg-muted text-xs text-muted-foreground">
-                    <tr>
-                      <th className="text-left font-normal px-3 h-8">Metric</th>
-                      <th className="text-right font-normal px-3 h-8">Result</th>
-                      <th className="text-right font-normal px-3 h-8">Spec</th>
-                      <th className="text-right font-normal px-3 h-8">Aim (with margin)</th>
-                      <th className="text-right font-normal px-3 h-8">Status</th>
+                <h3 className="text-[13px] font-medium text-muted-foreground mb-2">Quality vs spec (lab result entered)</h3>
+                <table className="w-full text-sm">
+                  <thead className="text-xs font-medium text-muted-foreground">
+                    <tr className="border-b border-border">
+                      <th className="text-left font-medium h-9">Metric</th>
+                      <th className="text-right font-medium h-9">Result</th>
+                      <th className="text-right font-medium h-9 hidden sm:table-cell">Spec</th>
+                      <th className="text-right font-medium h-9 hidden sm:table-cell">Aim (with margin)</th>
+                      <th className="w-28 h-9 pl-4 hidden sm:table-cell">
+                        <span className="sr-only">Meter</span>
+                      </th>
+                      <th className="text-right font-medium h-9">Status</th>
                     </tr>
                   </thead>
-                  <tbody className="font-mono tabular-nums">
+                  <tbody className="tabular-nums">
                     {[
-                      { name: "BS&W", unit: "%", m: result.quality.bsw, d: 2 },
+                      { name: "BS&W", unit: "% vol", m: result.quality.bsw, d: 2 },
                       { name: "Salt", unit: "PTB", m: result.quality.salt, d: 1 },
                     ].map((row) => (
-                      <tr key={row.name} className="border-t border-border h-8">
-                        <td className="px-3 font-sans">{row.name}</td>
-                        <td className="px-3 text-right">
-                          {fmtNum(row.m.value, row.d)} {row.unit}
+                      <tr key={row.name} className="border-b border-border h-11">
+                        <td className="font-medium">{row.name}</td>
+                        <td className="text-right">
+                          {fmtNum(row.m.value, row.d)} <span className="text-muted-foreground">{row.unit}</span>
+                          <div className="sm:hidden text-xs leading-4 text-muted-foreground">
+                            spec &lt; {fmtNum(row.m.spec, row.d)} · aim ≤ {fmtNum(row.m.target, row.d)}
+                          </div>
                         </td>
-                        <td className="px-3 text-right text-muted-foreground">
+                        <td className="text-right text-muted-foreground hidden sm:table-cell">
                           &lt; {fmtNum(row.m.spec, row.d)}
                         </td>
-                        <td className="px-3 text-right text-muted-foreground">
+                        <td className="text-right text-muted-foreground hidden sm:table-cell">
                           ≤ {fmtNum(row.m.target, row.d)}
                         </td>
-                        <td className="px-3 text-right">
+                        <td className="pl-4 hidden sm:table-cell">
+                          <SpecMeter value={row.m.value} spec={row.m.spec} tone={QUALITY_TONE[row.m.level]} />
+                        </td>
+                        <td className="text-right">
                           <StatusBadge tone={QUALITY_TONE[row.m.level]}>{QUALITY_LABEL[row.m.level]}</StatusBadge>
                         </td>
                       </tr>
@@ -284,10 +303,10 @@ export function DoseCheckClient() {
               </div>
 
               {result.rateAtBandMidLPerDay !== null ? (
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs leading-4 text-muted-foreground">
                   Pump rate for the middle of the band at this flow:{" "}
-                  <span className="font-mono text-foreground">{fmtNum(result.rateAtBandMidLPerDay, 0)} L/day</span>. OPTIDOSE
-                  recommends; the engineer approves any change.
+                  <span className="text-foreground">{fmtNum(result.rateAtBandMidLPerDay, 0)} L/day</span>. Engineer
+                  approval required.
                 </p>
               ) : null}
             </div>

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-/** Page frame for every feature: title, purpose, actions; then input panel (left) and output panel (right). */
+/** Page frame for every feature (DESIGN.md 5.4): title row, then input panel 5/12 | output panel 7/12. */
 export function FeatureShell({
   title,
   purpose,
@@ -16,15 +16,15 @@ export function FeatureShell({
   output: ReactNode;
 }) {
   return (
-    <div className="space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="text-xl font-semibold">{title}</h1>
-          <p className="text-sm text-muted-foreground max-w-3xl">{purpose}</p>
+          <h1 className="text-2xl font-semibold tracking-[-0.015em]">{title}</h1>
+          <p className="text-sm leading-[22px] text-muted-foreground max-w-3xl">{purpose}</p>
         </div>
         {actions ? <div className="flex gap-2 shrink-0">{actions}</div> : null}
       </div>
-      <div className="grid gap-4 lg:grid-cols-12 items-start">
+      <div className="grid gap-6 lg:grid-cols-12 items-start">
         <div className="lg:col-span-5">{input}</div>
         <div className="lg:col-span-7">{output}</div>
       </div>
@@ -44,13 +44,22 @@ export function Panel({
   aside?: ReactNode;
 }) {
   return (
-    <section className={cn("rounded-sm border border-border bg-card", className)}>
-      <header className="flex items-center justify-between gap-2 border-b border-border px-4 h-10">
-        <h2 className="text-[13px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">{title}</h2>
+    <section className={cn("rounded-xl bg-card p-6", className)}>
+      <header className="mb-5 flex items-center justify-between gap-3 min-h-6">
+        <h2 className="text-[15px] font-semibold leading-[22px] tracking-[-0.005em]">{title}</h2>
         {aside}
       </header>
-      <div className="p-4">{children}</div>
+      {children}
     </section>
+  );
+}
+
+/** KPI group: one raised block, cells split by hairlines (DESIGN.md 5.1). */
+export function KeyFigureGroup({ children }: { children: ReactNode }) {
+  return (
+    <div className="grid rounded-xl bg-surface-raised divide-y divide-border sm:grid-cols-3 sm:divide-y-0 sm:divide-x lg:grid-cols-1 lg:divide-x-0 lg:divide-y xl:grid-cols-3 xl:divide-y-0 xl:divide-x">
+      {children}
+    </div>
   );
 }
 
@@ -58,57 +67,76 @@ export function KeyFigure({
   label,
   value,
   unit,
-  tone = "default",
   hint,
+  badge,
 }: {
   label: string;
   value: string;
   unit?: string;
-  tone?: "default" | "ok" | "warn" | "bad" | "primary";
   hint?: ReactNode;
+  badge?: ReactNode;
 }) {
-  const toneClass = {
-    default: "text-foreground",
-    ok: "text-ok",
-    warn: "text-warn",
-    bad: "text-bad",
-    primary: "text-primary",
-  }[tone];
   return (
-    <div className="rounded-sm border border-border bg-background/40 p-3 min-w-0">
-      <div className="text-xs text-muted-foreground">{label}</div>
-      <div className={cn("mt-1 font-mono tabular-nums text-[28px] leading-tight font-medium truncate", toneClass)}>
-        {value}
-        {unit ? <span className="ml-1 text-sm text-muted-foreground font-normal">{unit}</span> : null}
+    <div className="p-5 min-w-0">
+      <div className="flex items-center justify-between gap-2">
+        <div className="text-[13px] font-medium text-muted-foreground">{label}</div>
+        {badge}
       </div>
-      {hint ? <div className="mt-1 text-xs text-muted-foreground">{hint}</div> : null}
+      <div className="mt-2 flex flex-wrap items-baseline gap-x-1.5 text-[32px] leading-9 font-semibold tracking-[-0.02em] tabular-nums break-words">
+        <span>{value}</span>
+        {unit ? <span className="text-sm font-medium tracking-normal text-muted-foreground">{unit}</span> : null}
+      </div>
+      {hint ? <div className="mt-2 text-xs leading-4 text-muted-foreground">{hint}</div> : null}
     </div>
   );
 }
 
-export type Tone = "ok" | "warn" | "bad" | "muted";
+export type Tone = "on-target" | "overdosed" | "underdosed" | "overtreat" | "neutral";
 
+const TONE_TEXT: Record<Tone, string> = {
+  "on-target": "text-on-target",
+  overdosed: "text-overdosed",
+  underdosed: "text-underdosed",
+  overtreat: "text-overtreat",
+  neutral: "text-neutral",
+};
+const TONE_BG: Record<Tone, string> = {
+  "on-target": "bg-on-target",
+  overdosed: "bg-overdosed",
+  underdosed: "bg-underdosed",
+  overtreat: "bg-overtreat",
+  neutral: "bg-neutral",
+};
+
+/** Pill with a dot and the status word written out (DESIGN.md 5.2). */
 export function StatusBadge({ tone, children }: { tone: Tone; children: ReactNode }) {
-  const toneClass = {
-    ok: "border-ok text-ok",
-    warn: "border-warn text-warn",
-    bad: "border-bad text-bad",
-    muted: "border-muted-foreground text-muted-foreground",
-  }[tone];
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-sm border px-2 py-0.5 font-mono text-[11px] font-medium uppercase tracking-[0.08em]",
-        toneClass,
+        "relative inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium whitespace-nowrap isolate",
+        TONE_TEXT[tone],
       )}
     >
+      <span className={cn("absolute inset-0 -z-10 rounded-full opacity-[0.12]", TONE_BG[tone])} aria-hidden />
+      <span className={cn("size-1.5 rounded-full", TONE_BG[tone])} aria-hidden />
       {children}
     </span>
   );
 }
 
-export function EmptyOutput({ children }: { children: ReactNode }) {
+/** Thin meter: value as a share of the spec limit, with a tick at the limit (DESIGN.md 5.1). */
+export function SpecMeter({ value, spec, tone }: { value: number; spec: number; tone: Tone }) {
+  // Scale so the spec limit sits at 80 % of the track, leaving room to show off-spec values.
+  const scaleMax = spec / 0.8;
+  const fillPct = Math.max(0, Math.min(100, (value / scaleMax) * 100));
   return (
-    <div className="rounded-sm border border-dashed border-border p-6 text-sm text-muted-foreground">{children}</div>
+    <div className="relative h-1 w-full rounded-full bg-background" aria-hidden>
+      <div className={cn("h-1 rounded-full", TONE_BG[tone])} style={{ width: `${fillPct}%` }} />
+      <div className="absolute top-[-3px] h-2.5 w-px bg-chart-spec" style={{ left: "80%" }} />
+    </div>
   );
+}
+
+export function EmptyOutput({ children }: { children: ReactNode }) {
+  return <div className="rounded-lg bg-surface-raised p-6 text-sm text-muted-foreground">{children}</div>;
 }

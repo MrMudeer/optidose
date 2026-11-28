@@ -1,18 +1,12 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import { Inter } from "next/font/google";
 import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
 
-const plexSans = IBM_Plex_Sans({
-  variable: "--font-plex-sans",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
   weight: ["400", "500", "600"],
-});
-
-const plexMono = IBM_Plex_Mono({
-  variable: "--font-plex-mono",
-  subsets: ["latin"],
-  weight: ["400", "500"],
 });
 
 export const metadata: Metadata = {
@@ -23,24 +17,20 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={`dark ${plexSans.variable} ${plexMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col bg-background text-foreground">
+    <html lang="en" className={`dark ${inter.variable} h-full antialiased`}>
+      <body className="min-h-full flex flex-col bg-background text-foreground tabular-nums">
         <div
           role="note"
-          className="h-7 flex items-center justify-center bg-primary text-primary-foreground font-mono text-xs font-medium uppercase tracking-[0.12em]"
+          className="h-8 flex items-center justify-center gap-2 bg-primary-soft text-foreground text-[13px] font-medium"
         >
-          Illustrative data · not real field results
+          <span className="size-1.5 rounded-full bg-primary" aria-hidden />
+          Illustrative data: all figures are sample values.
         </div>
         <SiteHeader />
-        <main className="flex-1 w-full max-w-[1280px] mx-auto px-4 sm:px-6 py-6">
-          {children}
-        </main>
-        <footer className="border-t border-border">
-          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-3 text-xs text-muted-foreground">
-            OPTIDOSE recommends; engineers approve. Nothing here controls pumps.
+        <main className="flex-1 w-full max-w-[1280px] mx-auto px-4 sm:px-8 py-10">{children}</main>
+        <footer>
+          <div className="max-w-[1280px] mx-auto px-4 sm:px-8 py-6 text-xs text-tertiary">
+            OPTIDOSE recommends; engineers approve. Nothing controls pumps.
           </div>
         </footer>
       </body>
