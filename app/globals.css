@@ -198,3 +198,26 @@
   .well-pin.needs-attention::after { opacity: 0.5; }
   .lift, .lift:hover { transform: none; transition: none; }
 }
+
+/* Home page: slow ambient drift in the hero, ping on a worsening point. */
+.home-drift-a { animation: home-drift-a 18s ease-in-out infinite alternate; }
+.home-drift-b { animation: home-drift-b 22s ease-in-out infinite alternate; }
+@keyframes home-drift-a {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(8%, 6%, 0) scale(1.08); }
+}
+@keyframes home-drift-b {
+  from { transform: translate3d(0, 0, 0) scale(1.05); }
+  to { transform: translate3d(-7%, -5%, 0) scale(0.95); }
+}
+.home-ping::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 9999px;
+  border: 2px solid var(--ping, #DC2626);
+  animation: well-pulse 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-drift-a, .home-drift-b, .home-ping::after { animation: none; }
+}

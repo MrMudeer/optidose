@@ -1,0 +1,52 @@
+"use client";
+
+import type { ReactNode } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { BrandMark, MobileNav, Sidebar } from "@/components/app-shell/sidebar";
+import { EdgeBlur } from "@/components/ui/edge-blur";
+
+/** Routes that render on their own, outside the app shell (the landing page). */
+const STANDALONE = new Set(["/"]);
+
+/** The app shell: navy sidebar, glass top bar, content column. Skipped for standalone routes. */
+export function ShellFrame({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  if (STANDALONE.has(pathname)) return <>{children}</>;
+  return (
+    <>
+      <Sidebar />
+      <div className="lg:pl-[248px] flex min-h-screen flex-col">
+        <header className="sticky top-0 z-20 border-b border-white/60 bg-white/70 backdrop-blur-xl backdrop-saturate-150 shadow-[0_1px_0_rgba(15,27,45,0.06)]">
+          <div className="h-16 lg:h-20 flex items-center justify-between gap-4 px-4 sm:px-8">
+            <Link href="/" className="flex items-center gap-3 lg:hidden">
+              <BrandMark className="size-8" />
+              <span className="text-base font-semibold tracking-[0.04em]">OPTIDOSE</span>
+            </Link>
+            <div className="hidden lg:block text-sm text-muted-foreground">
+              Kuwait fields <span className="text-foreground font-medium">KOC · KGOC</span> <span className="text-tertiary">(illustrative)</span>
+              <span className="mx-2 text-tertiary">/</span>
+              Demulsifier dosing from lab results
+            </div>
+            <span
+              role="note"
+              className="inline-flex h-9 items-center gap-2 rounded-full bg-primary-soft px-4 text-[13px] font-medium text-foreground ring-1 ring-primary/20"
+            >
+              <span className="relative flex size-2" aria-hidden>
+                <span className="absolute inset-0 rounded-full bg-primary" />
+              </span>
+              Illustrative data
+              <span className="hidden sm:inline text-muted-foreground font-normal">· sample values</span>
+            </span>
+          </div>
+          <MobileNav />
+          <EdgeBlur height={18} />
+        </header>
+        <main className="flex-1 w-full max-w-[1360px] mx-auto px-4 sm:px-8 py-8 lg:py-10">{children}</main>
+        <footer className="w-full max-w-[1360px] mx-auto px-4 sm:px-8 pb-8 text-xs text-tertiary">
+          OPTIDOSE recommends; engineers approve. Nothing controls pumps.
+        </footer>
+      </div>
+    </>
+  );
+}

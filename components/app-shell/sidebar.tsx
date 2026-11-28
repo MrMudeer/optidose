@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Gauge, History, LayoutDashboard, Scale, ScanText, type LucideIcon } from "lucide-react";
+import { Home, Gauge, History, LayoutDashboard, Scale, ScanText, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type Item = { href: string; label: string; icon: LucideIcon };
@@ -10,7 +10,8 @@ type Item = { href: string; label: string; icon: LucideIcon };
 const NAV_ROW = 48;
 
 const ITEMS: Item[] = [
-  { href: "/", label: "Performance Monitor", icon: LayoutDashboard },
+  { href: "/", label: "Home", icon: Home },
+  { href: "/monitor", label: "Performance Monitor", icon: LayoutDashboard },
   { href: "/dose-advisor", label: "Dose Advisor", icon: Gauge },
   { href: "/history", label: "Sample History", icon: History },
   { href: "/vendors", label: "Vendor Comparison", icon: Scale },
