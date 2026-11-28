@@ -10,7 +10,7 @@
     "rateLPerDay": 286.2,
     "priceKdPerL": 2.2
   },
-  "spec": { "bswPctMax": 0.5, "saltPtbMax": 10 },
+  "spec": { "bswPctMax": 0.5, "saltPtbMax": 10, "safetyMarginBswPctPoints": 0.2 },
   "history": [
     { "date": "2026-05-04", "doseppm": 20, "bswPct": 1.10, "saltPtb": 18.0 },
     { "date": "2026-05-11", "doseppm": 22, "bswPct": 0.85, "saltPtb": 14.5 },

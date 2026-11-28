@@ -8,7 +8,7 @@
     "settlingMin": 30,
     "blindCoded": true
   },
-  "spec": { "bswPctMax": 0.5, "saltPtbMax": 10 },
+  "spec": { "bswPctMax": 0.5, "saltPtbMax": 10, "safetyMarginBswPctPoints": 0.2 },
   "currentProductId": "A",
   "currentDoseppm": 45,
   "flowBblPerDay": 40000,
