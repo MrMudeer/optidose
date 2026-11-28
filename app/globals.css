@@ -226,3 +226,19 @@
 @media (prefers-reduced-motion: reduce) {
   .home-drift-a, .home-drift-b, .home-ping::after { animation: none; }
 }
+
+/* Home: gentle bounce on the scroll prompt; smooth scroll to the content. */
+@keyframes home-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(6px); }
+}
+.home-bounce {
+  animation: home-bounce 1.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+html:has(#home-content) {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-bounce { animation: none; }
+  html:has(#home-content) { scroll-behavior: auto; }
+}

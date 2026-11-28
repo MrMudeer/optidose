@@ -12,7 +12,7 @@ export default function Home() {
     <div className="min-h-screen bg-background">
       <Hero />
 
-      <main className="mx-auto flex w-full max-w-[1240px] flex-col gap-16 px-5 py-16 sm:px-8 sm:py-20 lg:gap-24 lg:py-24">
+      <main id="home-content" className="mx-auto flex w-full max-w-[1240px] scroll-mt-0 flex-col gap-16 px-5 py-16 sm:px-8 sm:py-20 lg:gap-24 lg:py-24">
         <section aria-label="The problem" className="max-w-[920px]">
           <p className="text-balance text-[22px] font-medium leading-[1.4] tracking-[-0.015em] text-foreground sm:text-[30px]">
             Doses are set by trial and error from slow lab results,{" "}

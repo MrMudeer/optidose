@@ -2,9 +2,8 @@
 
 import Link from "next/link";
 import { motion } from "motion/react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ChevronDown } from "lucide-react";
 import { BrandMark } from "@/components/app-shell/sidebar";
-import { DoseCurve } from "./dose-curve";
 import { PRIMARY_CTA } from "./styles";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -34,13 +33,6 @@ function TopBar() {
           <span className="size-1.5 rounded-full bg-[#2FD3F5]" aria-hidden />
           Illustrative data
         </span>
-        <Link
-          href="/monitor"
-          className="inline-flex h-10 items-center gap-1.5 rounded-lg px-4 text-sm font-semibold text-white ring-1 ring-inset ring-white/20 transition-colors duration-200 hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2FD3F5]"
-        >
-          Open Field Monitor
-          <ArrowRight className="size-4" aria-hidden />
-        </Link>
       </div>
     </motion.header>
   );
@@ -50,7 +42,7 @@ export function Hero() {
   return (
     <section
       aria-labelledby="home-title"
-      className="relative isolate overflow-hidden bg-[#0B1526] text-[#E6ECF5]"
+      className="relative isolate flex min-h-svh flex-col overflow-hidden bg-[#0B1526] text-[#E6ECF5]"
     >
       {/* Ambient light: two soft blue fields that drift slowly (static with reduced motion). */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
@@ -60,8 +52,8 @@ export function Hero() {
       </div>
 
       <TopBar />
-      <div className="mx-auto grid w-full max-w-[1240px] items-center gap-12 px-5 pb-16 pt-10 sm:px-8 sm:pb-20 sm:pt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-12 lg:pb-28 lg:pt-20">
-        <div className="max-w-[560px]">
+      <div className="mx-auto flex w-full max-w-[1240px] flex-1 items-center px-5 pb-24 pt-6 sm:px-8">
+        <div className="max-w-[640px]">
           <motion.h1
             id="home-title"
             {...rise(0.05)}
@@ -92,21 +84,19 @@ export function Hero() {
           </motion.p>
         </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2, duration: 0.8, ease: EASE }}
-          className="relative rounded-2xl bg-white/[0.03] p-4 ring-1 ring-inset ring-white/[0.08] sm:p-6"
-        >
-          <div className="mb-2 flex items-center justify-between gap-3 px-1">
-            <p className="text-sm font-medium text-white normal-nums">Dose response, injection point WH-12</p>
-            <span className="shrink-0 rounded-full bg-white/[0.06] px-2.5 py-1 text-[11px] font-medium text-[#9AABC4]">
-              Illustrative data
-            </span>
-          </div>
-          <DoseCurve />
-        </motion.div>
       </div>
+
+      <motion.a
+        href="#home-content"
+        aria-label="Scroll down to see what OPTIDOSE does"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.9, duration: 0.8, ease: EASE }}
+        className="group absolute bottom-6 left-1/2 flex -translate-x-1/2 flex-col items-center gap-1 rounded-full px-3 py-2 text-xs font-medium text-[#9AABC4] transition-colors duration-200 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2FD3F5]"
+      >
+        <span>Scroll</span>
+        <ChevronDown className="home-bounce size-6" aria-hidden />
+      </motion.a>
     </section>
   );
 }
