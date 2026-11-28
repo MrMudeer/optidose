@@ -29,7 +29,7 @@ Full background: docs/PROPOSAL.md. What we are building right now: PLAN.md. Cont
 - Keep units explicit in variable names (rateLPerDay, flowBblPerDay, doseppm).
 
 ## Model routing
-- Time is short today: skip Stitch exploration rounds. Do ONE quick design direction (serious, industrial, dark, data-dense), save DESIGN.md, move on.
+- Style: see DESIGN.md (modern, sophisticated, calm, blue, enterprise analytics)
 - Opus: planning, the curve-fitting and savings logic, design decisions.
 - Sonnet: routine UI, styling, small fixes.
 - Codex: plan critique and code review (follows its AGENTS.md rules).
