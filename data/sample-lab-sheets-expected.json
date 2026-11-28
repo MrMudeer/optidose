@@ -6,7 +6,7 @@
       "image": "/samples/lab-sheet-typed-en.png",
       "language": "en",
       "rows": [
-        { "injectionPoint": "GC-7 manifold B", "date": "2026-11-12", "time": "07:30", "bswPct": 0.12, "saltPtb": 4, "oilInWaterppm": 38, "doseppm": 36 }
+        { "injectionPoint": "Raudhatain GC-1 Manifold B", "date": "2026-11-12", "time": "07:30", "bswPct": 0.12, "saltPtb": 4, "oilInWaterppm": 38, "doseppm": 36 }
       ],
       "extra": { "rateLPerDay": 200, "flowBblPerDay": 35000, "product": "Vendor A" }
     },
@@ -14,9 +14,9 @@
       "image": "/samples/lab-sheet-handwritten-ar-en.jpg",
       "language": "ar+en",
       "rows": [
-        { "injectionPoint": "GC-4 manifold A", "date": "2026-11-18", "time": "06:00", "bswPct": 0.22, "saltPtb": 5.3, "oilInWaterppm": 45, "doseppm": 45 },
-        { "injectionPoint": "GC-4 manifold A", "date": "2026-11-18", "time": "10:00", "bswPct": 0.23, "saltPtb": 5.4, "oilInWaterppm": 48, "doseppm": 45 },
-        { "injectionPoint": "GC-4 manifold A", "date": "2026-11-18", "time": "14:00", "bswPct": 0.21, "saltPtb": 5.1, "oilInWaterppm": null, "doseppm": 45 }
+        { "injectionPoint": "Burgan GC-A Manifold A", "date": "2026-11-18", "time": "06:00", "bswPct": 0.22, "saltPtb": 5.3, "oilInWaterppm": 45, "doseppm": 45 },
+        { "injectionPoint": "Burgan GC-A Manifold A", "date": "2026-11-18", "time": "10:00", "bswPct": 0.23, "saltPtb": 5.4, "oilInWaterppm": 48, "doseppm": 45 },
+        { "injectionPoint": "Burgan GC-A Manifold A", "date": "2026-11-18", "time": "14:00", "bswPct": 0.21, "saltPtb": 5.1, "oilInWaterppm": null, "doseppm": 45 }
       ],
       "traps": [
         "10:00 BS&W 0.32 is crossed out; the corrected value is 0.23",

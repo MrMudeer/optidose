@@ -3,7 +3,7 @@
   "description": "Historical dose vs outlet quality for one injection point, plus one bottle test on a fresh sample. U-shaped: under-treat below ~25 ppm, sweet spot ~28-32 ppm, over-treat above ~45 ppm.",
   "injectionPoint": {
     "id": "gc4-manifold-a",
-    "name": "GC-4 manifold A",
+    "name": "Burgan GC-A · Manifold A",
     "product": "Vendor A demulsifier",
     "currentDoseppm": 45,
     "flowBblPerDay": 40000,
@@ -109,7 +109,7 @@
   ],
   "bottleTest": {
     "date": "2026-10-20",
-    "sample": "Fresh wet-crude sample, GC-4 manifold A inlet",
+    "sample": "Fresh wet-crude sample, Burgan GC-A Manifold A inlet",
     "temperatureC": 60,
     "settlingMin": 30,
     "optimumDoseppm": 28,

@@ -1,11 +1,11 @@
 {
   "label": "Illustrative data",
-  "description": "Lab results per injection point over about 6 weeks, with the last dose change date. Not real field results.",
+  "description": "Lab results per injection point over about 6 weeks, with the last dose change date. Illustrative Kuwait fields; not real field results.",
   "points": [
     {
       "pointId": "gc4-manifold-a",
-      "lat": 29.05,
-      "lng": 47.62,
+      "lat": 28.9,
+      "lng": 47.95,
       "doseChangeDate": "2026-11-04",
       "doseChangeNote": "Dose kept at 45 ppm",
       "results": [
@@ -69,8 +69,8 @@
     },
     {
       "pointId": "gc7-manifold-a",
-      "lat": 29.2,
-      "lng": 47.78,
+      "lat": 29.8,
+      "lng": 47.85,
       "doseChangeDate": "2026-11-04",
       "doseChangeNote": "Dose raised 20 → 23 ppm",
       "results": [
@@ -134,8 +134,8 @@
     },
     {
       "pointId": "gc7-manifold-b",
-      "lat": 29.15,
-      "lng": 47.87,
+      "lat": 29.85,
+      "lng": 47.7,
       "doseChangeDate": "2026-11-04",
       "doseChangeNote": "Dose cut 38 → 36 ppm",
       "results": [
@@ -199,8 +199,8 @@
     },
     {
       "pointId": "gc7-manifold-c",
-      "lat": 29.25,
-      "lng": 47.68,
+      "lat": 28.8,
+      "lng": 47.65,
       "doseChangeDate": "2026-11-04",
       "doseChangeNote": "Dose cut 24 → 20.6 ppm",
       "results": [
@@ -264,8 +264,8 @@
     },
     {
       "pointId": "gc7-flowline-d",
-      "lat": 29.1,
-      "lng": 47.95,
+      "lat": 28.95,
+      "lng": 47.99,
       "doseChangeDate": "2026-11-04",
       "doseChangeNote": "Flow up 30 %, pump not re-set",
       "results": [
@@ -329,8 +329,8 @@
     },
     {
       "pointId": "gc7-desalter-inlet",
-      "lat": 29.19,
-      "lng": 47.97,
+      "lat": 29.05,
+      "lng": 47.55,
       "doseChangeDate": "2026-11-04",
       "doseChangeNote": "Dose raised 38 → 44 ppm",
       "results": [
@@ -394,8 +394,8 @@
     },
     {
       "pointId": "gc7-new-well-e",
-      "lat": 29.29,
-      "lng": 47.84,
+      "lat": 29.15,
+      "lng": 48.0,
       "doseChangeDate": "2026-11-04",
       "doseChangeNote": "Dose unchanged; new water source tied in",
       "results": [
@@ -454,6 +454,201 @@
           "bswPct": 0.33,
           "saltPtb": 6.0,
           "oilInWaterppm": 50
+        }
+      ]
+    },
+    {
+      "pointId": "ahmadi-gcd-manifold-b",
+      "lat": 29.08,
+      "lng": 48.08,
+      "doseChangeDate": "2026-11-04",
+      "doseChangeNote": "Dose unchanged at 24 ppm",
+      "results": [
+        {
+          "date": "2026-10-17",
+          "doseppm": 24,
+          "bswPct": 0.15,
+          "saltPtb": 4.1,
+          "oilInWaterppm": 30
+        },
+        {
+          "date": "2026-10-23",
+          "doseppm": 24,
+          "bswPct": 0.16,
+          "saltPtb": 4.3,
+          "oilInWaterppm": 31
+        },
+        {
+          "date": "2026-10-29",
+          "doseppm": 24,
+          "bswPct": 0.15,
+          "saltPtb": 4.2,
+          "oilInWaterppm": 30
+        },
+        {
+          "date": "2026-11-04",
+          "doseppm": 24,
+          "bswPct": 0.14,
+          "saltPtb": 4.0,
+          "oilInWaterppm": 29
+        },
+        {
+          "date": "2026-11-10",
+          "doseppm": 24,
+          "bswPct": 0.15,
+          "saltPtb": 4.1,
+          "oilInWaterppm": 30
+        },
+        {
+          "date": "2026-11-16",
+          "doseppm": 24,
+          "bswPct": 0.16,
+          "saltPtb": 4.3,
+          "oilInWaterppm": 31
+        },
+        {
+          "date": "2026-11-22",
+          "doseppm": 24,
+          "bswPct": 0.15,
+          "saltPtb": 4.2,
+          "oilInWaterppm": 30
+        },
+        {
+          "date": "2026-11-28",
+          "doseppm": 24,
+          "bswPct": 0.15,
+          "saltPtb": 4.2,
+          "oilInWaterppm": 30
+        }
+      ]
+    },
+    {
+      "pointId": "umm-gudair-gc1-header-2",
+      "lat": 28.85,
+      "lng": 47.6,
+      "doseChangeDate": "2026-11-04",
+      "doseChangeNote": "Dose raised 36 → 38 ppm; tight emulsion",
+      "results": [
+        {
+          "date": "2026-10-17",
+          "doseppm": 36,
+          "bswPct": 0.22,
+          "saltPtb": 5.6,
+          "oilInWaterppm": 55
+        },
+        {
+          "date": "2026-10-23",
+          "doseppm": 36,
+          "bswPct": 0.23,
+          "saltPtb": 5.7,
+          "oilInWaterppm": 56
+        },
+        {
+          "date": "2026-10-29",
+          "doseppm": 36,
+          "bswPct": 0.22,
+          "saltPtb": 5.6,
+          "oilInWaterppm": 55
+        },
+        {
+          "date": "2026-11-04",
+          "doseppm": 38,
+          "bswPct": 0.24,
+          "saltPtb": 5.9,
+          "oilInWaterppm": 57
+        },
+        {
+          "date": "2026-11-10",
+          "doseppm": 38,
+          "bswPct": 0.28,
+          "saltPtb": 6.5,
+          "oilInWaterppm": 62
+        },
+        {
+          "date": "2026-11-16",
+          "doseppm": 38,
+          "bswPct": 0.31,
+          "saltPtb": 6.9,
+          "oilInWaterppm": 66
+        },
+        {
+          "date": "2026-11-22",
+          "doseppm": 38,
+          "bswPct": 0.34,
+          "saltPtb": 7.3,
+          "oilInWaterppm": 70
+        },
+        {
+          "date": "2026-11-28",
+          "doseppm": 38,
+          "bswPct": 0.36,
+          "saltPtb": 7.6,
+          "oilInWaterppm": 73
+        }
+      ]
+    },
+    {
+      "pointId": "wafra-gcw1-manifold-a",
+      "lat": 28.6,
+      "lng": 47.95,
+      "doseChangeDate": "2026-11-04",
+      "doseChangeNote": "Dose unchanged; water cut 80–85 %",
+      "results": [
+        {
+          "date": "2026-10-17",
+          "doseppm": 33,
+          "bswPct": 0.24,
+          "saltPtb": 6.4,
+          "oilInWaterppm": 90
+        },
+        {
+          "date": "2026-10-23",
+          "doseppm": 33,
+          "bswPct": 0.25,
+          "saltPtb": 6.6,
+          "oilInWaterppm": 92
+        },
+        {
+          "date": "2026-10-29",
+          "doseppm": 33,
+          "bswPct": 0.23,
+          "saltPtb": 6.3,
+          "oilInWaterppm": 89
+        },
+        {
+          "date": "2026-11-04",
+          "doseppm": 33,
+          "bswPct": 0.24,
+          "saltPtb": 6.5,
+          "oilInWaterppm": 91
+        },
+        {
+          "date": "2026-11-10",
+          "doseppm": 33,
+          "bswPct": 0.25,
+          "saltPtb": 6.6,
+          "oilInWaterppm": 93
+        },
+        {
+          "date": "2026-11-16",
+          "doseppm": 33,
+          "bswPct": 0.24,
+          "saltPtb": 6.4,
+          "oilInWaterppm": 90
+        },
+        {
+          "date": "2026-11-22",
+          "doseppm": 33,
+          "bswPct": 0.23,
+          "saltPtb": 6.3,
+          "oilInWaterppm": 89
+        },
+        {
+          "date": "2026-11-28",
+          "doseppm": 33,
+          "bswPct": 0.24,
+          "saltPtb": 6.5,
+          "oilInWaterppm": 91
         }
       ]
     }

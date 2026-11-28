@@ -24,13 +24,18 @@ export type RecommendInput = {
   today: ConditionInput & {
     productionBblPerDay: number;
     currentDoseppm: number;
+    /** Price of the selected product (KD/L). */
     priceKdPerL: number;
+    /** Price of the product in use today (KD/L); equals priceKdPerL when not switching. */
+    currentPriceKdPerL: number;
     outletBswPct: number;
     outletSaltPtb: number;
   };
+  /** True when the selected product is not the one in use today (the current dose is for the old product). */
+  switchingProduct?: boolean;
 };
 
-export type DoseAction = "reduce" | "increase" | "hold";
+export type DoseAction = "reduce" | "increase" | "hold" | "switch";
 
 export type Recommendation =
   | {
@@ -84,7 +89,12 @@ export function recommendDose(input: RecommendInput, spec: SpecSettings): Recomm
 
   let action: DoseAction;
   let message: string;
-  if (!currentQuality.inSpec) {
+  if (input.switchingProduct) {
+    action = "switch";
+    message = currentQuality.inSpec
+      ? `With this product, its test results show ${f(lo)} ppm and above keeps the oil in spec. Adjusted for today's crude, ${f(recommended)} ppm is the starting dose for a field trial.`
+      : `Today's results are off spec. With this product, ${f(recommended)} ppm is the starting dose to trial; confirm quality recovers before relying on it.`;
+  } else if (!currentQuality.inSpec) {
     if (t.currentDoseppm >= recommended) {
       // Off spec while already at or above the dose that has worked: cutting is unsafe, more may over-treat.
       recommended = half(t.currentDoseppm);
@@ -127,7 +137,8 @@ export function recommendDose(input: RecommendInput, spec: SpecSettings): Recomm
     expectedQuality: assessQuality(sweetSpot.qualityAtRecommended.bswPct, sweetSpot.qualityAtRecommended.saltPtb, spec),
     currentRateLPerDay,
     recommendedRateLPerDay,
-    annualChangeKd: annualCostKd(currentRateLPerDay - recommendedRateLPerDay, t.priceKdPerL),
+    annualChangeKd:
+      annualCostKd(currentRateLPerDay, t.currentPriceKdPerL) - annualCostKd(recommendedRateLPerDay, t.priceKdPerL),
     sweetSpot,
     stepDown:
       action === "reduce" && t.currentDoseppm > recommended

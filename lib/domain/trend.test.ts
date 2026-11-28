@@ -31,6 +31,9 @@ describe("trend", () => {
       "gc7-flowline-d": "off_spec",
       "gc7-desalter-inlet": "off_spec",
       "gc7-new-well-e": "getting_worse",
+      "ahmadi-gcd-manifold-b": "stable",
+      "umm-gudair-gc1-header-2": "getting_worse",
+      "wafra-gcw1-manifold-a": "stable",
     });
   });
 });

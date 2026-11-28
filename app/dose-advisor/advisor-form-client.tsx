@@ -19,6 +19,7 @@ import {
   type AnalysisFields,
 } from "@/lib/analysis-fields";
 import { COMPANIES, DEFAULT_POINT_ID, findPoint, oilfieldsFor, pointsFor } from "@/lib/points";
+import { findProduct, PRODUCTS } from "@/lib/products";
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
 
@@ -45,6 +46,11 @@ export function AdvisorFormClient() {
   const chooseCompany = (company: string) =>
     setFields((f) => ({ ...f, company, oilfield: "", pointId: "" }));
   const chooseOilfield = (oilfield: string) => setFields((f) => ({ ...f, oilfield, pointId: "" }));
+  const chooseProduct = (id: string) => {
+    const prod = findProduct(id);
+    // Selecting a product fills in its price; the price stays editable.
+    setFields((f) => ({ ...f, productId: id, priceKdPerL: prod ? String(prod.priceKdPerL) : f.priceKdPerL }));
+  };
   const choosePoint = (id: string) => {
     const p = findPoint(id);
     // Picking a point fills in its usual readings; the engineer then types over today's values.
@@ -114,6 +120,16 @@ export function AdvisorFormClient() {
               options={fields.company && fields.oilfield ? pointsFor(fields.company, fields.oilfield).map((p) => ({ value: p.id, label: p.name })) : []}
               disabledHint="Choose the oilfield first"
               error={err("pointId")}
+            />
+            <SelectField
+              label="Demulsifier product"
+              value={fields.productId}
+              onChange={chooseProduct}
+              options={PRODUCTS.map((p) => ({
+                value: p.id,
+                label: `${p.name}${point && p.id === point.product ? " (in use)" : ""} · KD ${p.priceKdPerL}/L`,
+              }))}
+              error={err("productId")}
             />
             <div className="grid grid-cols-2 gap-4">
               <TextField label="Sample ID" value={fields.sampleId} onChange={set("sampleId")} />

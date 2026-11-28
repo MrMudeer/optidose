@@ -3,13 +3,14 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowDownRight, ArrowLeft, ArrowUpRight, Equal, Loader2, Save, ShieldAlert, Sparkles } from "lucide-react";
+import { ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, Equal, Loader2, Repeat, Save, ShieldAlert, Sparkles } from "lucide-react";
 import { CartesianGrid, ComposedChart, Line, ReferenceArea, ReferenceLine, Scatter, XAxis, YAxis } from "recharts";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ChartContainer, ChartTooltip, type ChartConfig } from "@/components/ui/chart";
 import { EmptyOutput, PageHeader, QualityBar, StatusBadge, type Tone } from "@/components/feature/feature-shell";
 import { fieldsFromQuery, fieldsToQuery, toRecommendInput } from "@/lib/analysis-fields";
 import type { QualityLevel } from "@/lib/domain/quality";
+import { costPer1000BblKd } from "@/lib/domain/dose";
 import { recommendDose, type DoseAction } from "@/lib/domain/recommend";
 import { DEFAULT_SPEC } from "@/lib/domain/settings";
 import { fmtNum } from "@/lib/format";
@@ -26,6 +27,7 @@ const ACTION: Record<DoseAction, { label: string; tone: Tone; icon: typeof Equal
   reduce: { label: "Reduce dose", tone: "on-target", icon: ArrowDownRight },
   increase: { label: "Increase dose", tone: "underdosed", icon: ArrowUpRight },
   hold: { label: "Hold dose", tone: "neutral", icon: Equal },
+  switch: { label: "Switch product (trial)", tone: "neutral", icon: Repeat },
 };
 
 const chartConfig = {
@@ -37,7 +39,7 @@ export function ResultsClient() {
   const searchParams = useSearchParams();
   const fields = fieldsFromQuery(new URLSearchParams(searchParams.toString()));
   const query = fieldsToQuery(fields);
-  const { input, point } = toRecommendInput(fields);
+  const { input, point, product, evidence } = toRecommendInput(fields);
   const rec = input ? recommendDose(input, DEFAULT_SPEC) : null;
 
   const [ai, setAi] = useState<Ai | null>(null);
@@ -74,7 +76,7 @@ export function ResultsClient() {
   const aiNow = ai && ai.key === `${query}#${retry}` ? ai : null;
   const editHref = `/dose-advisor?${query}`;
 
-  if (!input || !point || !rec) {
+  if (!input || !point || !rec || !product) {
     return (
       <div className="space-y-6">
         <PageHeader title="Recommended dose" purpose="The optimal dose for an injection point, from its readings." />
@@ -128,8 +130,14 @@ export function ResultsClient() {
       <div className="space-y-6">
         {header}
         <EmptyOutput>
-          Not enough past readings to recommend a dose for this point: {rec.reason} Run a bottle test across a range of doses
-          and record the results.
+          {evidence
+            ? `Not enough past readings to recommend a dose for ${product.name} here: ${rec.reason}`
+            : `There are no field results or bottle tests for ${product.name} on this point's crude yet, so OPTIDOSE cannot recommend a dose for it.`}{" "}
+          Run a bottle test across a range of doses and record the results.{" "}
+          <Link href={editHref} className="font-medium text-primary underline-offset-4 hover:underline">
+            Choose another product
+          </Link>
+          .
         </EmptyOutput>
       </div>
     );
@@ -166,19 +174,24 @@ export function ResultsClient() {
         </div>
         <div className="grid gap-6 sm:grid-cols-3 sm:items-end">
           <div>
-            <div className="text-[13px] font-medium text-muted-foreground">Recommended dose</div>
+            <div className="text-[13px] font-medium text-muted-foreground">Recommended dose · {product.name}</div>
             <div className="mt-1 flex items-baseline gap-2 tabular-nums">
               <span className="text-[52px] leading-[52px] font-semibold tracking-[-0.03em] text-primary">{fmtNum(rec.recommendedDoseppm, 1)}</span>
               <span className="text-base font-medium text-muted-foreground">ppm</span>
             </div>
-            <div className="mt-1 text-xs text-muted-foreground">{fmtNum(rec.recommendedRateLPerDay, 0)} L/day at {fmtNum(input.today.productionBblPerDay, 0)} bbl/day</div>
+            <div className="mt-1 text-xs text-muted-foreground">
+              {product.name} at {fmtNum(rec.recommendedDoseppm, 1)} ppm → {fmtNum(rec.recommendedRateLPerDay, 0)} L/day ·{" "}
+              {fmtNum(costPer1000BblKd(rec.recommendedDoseppm, input.today.priceKdPerL), 2)} KD per 1,000 bbl
+            </div>
           </div>
           <div>
             <div className="text-[13px] font-medium text-muted-foreground">Current dose</div>
             <div className="mt-1 text-[28px] leading-9 font-semibold tabular-nums">
               {fmtNum(input.today.currentDoseppm, 1)} <span className="text-sm font-medium text-muted-foreground">ppm</span>
             </div>
-            <div className="mt-1 text-xs text-muted-foreground">{fmtNum(rec.currentRateLPerDay, 0)} L/day</div>
+            <div className="mt-1 text-xs text-muted-foreground">
+              {input.switchingProduct ? "Product in use" : product.name} · {fmtNum(rec.currentRateLPerDay, 0)} L/day
+            </div>
           </div>
           <div>
             <div className="text-[13px] font-medium text-muted-foreground">{saving >= 0 ? "Potential saving" : "Extra chemical cost"}</div>
@@ -186,11 +199,30 @@ export function ResultsClient() {
               {fmtNum(Math.abs(saving), 0)} <span className="text-sm font-medium text-muted-foreground">KD/yr</span>
             </div>
             <div className="mt-1 text-xs text-muted-foreground">
-              {saving > 0 ? "Potential until a step-down trial proves it." : saving < 0 ? "Needed to bring quality back." : "No change."}
+              {saving > 0
+                ? input.switchingProduct
+                  ? "Potential until a field trial of this product proves it."
+                  : "Potential until a step-down trial proves it."
+                : saving < 0
+                  ? input.switchingProduct
+                    ? "This product costs more at its working dose."
+                    : "Needed to bring quality back."
+                  : "No change."}
             </div>
           </div>
         </div>
         <p className="text-sm leading-[22px] text-pretty border-t border-border pt-4">{rec.message}</p>
+        <p className="text-xs text-muted-foreground">
+          Based on {evidence?.source === "bottle test" ? `a bottle test of ${product.name} on this point's crude` : `this point's field results with ${product.name}`}.{" "}
+          Could another product be cheaper?{" "}
+          <Link
+            href={`/vendors?point=${encodeURIComponent(point.id)}`}
+            className="inline-flex items-center gap-1 font-medium text-primary underline-offset-4 hover:underline"
+          >
+            Compare products
+            <ArrowRight className="size-3.5" aria-hidden />
+          </Link>
+        </p>
       </section>
 
       <div className="grid gap-6 lg:grid-cols-12 items-start">
@@ -327,9 +359,11 @@ export function ResultsClient() {
               </>
             ) : (
               <p className="mt-1 text-sm text-muted-foreground">
-                {rec.action === "increase"
-                  ? `Raise the pump to about ${fmtNum(rec.recommendedRateLPerDay, 0)} L/day and re-sample within 24 hours.`
-                  : "No change to the pump. Keep sampling as usual."}
+                {rec.action === "switch"
+                  ? `Run a field trial of ${product.name}: start at ${fmtNum(rec.recommendedDoseppm, 1)} ppm (about ${fmtNum(rec.recommendedRateLPerDay, 0)} L/day), sample BS&W and salt twice a day for a week, and switch back if any sample goes above the aim.`
+                  : rec.action === "increase"
+                    ? `Raise the pump to about ${fmtNum(rec.recommendedRateLPerDay, 0)} L/day and re-sample within 24 hours.`
+                    : "No change to the pump. Keep sampling as usual."}
               </p>
             )}
             <p className="mt-4 flex items-start gap-2 text-xs text-muted-foreground">

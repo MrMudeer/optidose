@@ -124,6 +124,9 @@ describe("seed data covers every status", () => {
       "gc7-flowline-d": "wrong_rate_for_flow",
       "gc7-desalter-inlet": "over_treat_suspected",
       "gc7-new-well-e": "unclassified",
+      "ahmadi-gcd-manifold-b": "on_target",
+      "umm-gudair-gc1-header-2": "on_target",
+      "wafra-gcw1-manifold-a": "on_target",
     });
   });
 });

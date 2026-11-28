@@ -463,6 +463,237 @@
           "saltPtb": 8.7
         }
       ]
+    },
+    {
+      "pointId": "ahmadi-gcd-manifold-b",
+      "history": [
+        {
+          "date": "2026-05-04",
+          "doseppm": 16,
+          "bswPct": 0.63,
+          "saltPtb": 9.7
+        },
+        {
+          "date": "2026-05-18",
+          "doseppm": 18,
+          "bswPct": 0.5,
+          "saltPtb": 8.3
+        },
+        {
+          "date": "2026-06-01",
+          "doseppm": 20,
+          "bswPct": 0.37,
+          "saltPtb": 6.9
+        },
+        {
+          "date": "2026-06-15",
+          "doseppm": 22,
+          "bswPct": 0.25,
+          "saltPtb": 5.5
+        },
+        {
+          "date": "2026-06-29",
+          "doseppm": 24,
+          "bswPct": 0.2,
+          "saltPtb": 5.0
+        },
+        {
+          "date": "2026-07-13",
+          "doseppm": 26,
+          "bswPct": 0.18,
+          "saltPtb": 4.8
+        },
+        {
+          "date": "2026-07-27",
+          "doseppm": 29,
+          "bswPct": 0.17,
+          "saltPtb": 4.7
+        },
+        {
+          "date": "2026-08-10",
+          "doseppm": 32,
+          "bswPct": 0.2,
+          "saltPtb": 5.0
+        },
+        {
+          "date": "2026-08-24",
+          "doseppm": 35,
+          "bswPct": 0.22,
+          "saltPtb": 5.2
+        },
+        {
+          "date": "2026-09-07",
+          "doseppm": 38,
+          "bswPct": 0.33,
+          "saltPtb": 6.4
+        },
+        {
+          "date": "2026-09-21",
+          "doseppm": 41,
+          "bswPct": 0.43,
+          "saltPtb": 7.5
+        },
+        {
+          "date": "2026-10-05",
+          "doseppm": 44,
+          "bswPct": 0.54,
+          "saltPtb": 8.7
+        }
+      ]
+    },
+    {
+      "pointId": "umm-gudair-gc1-header-2",
+      "history": [
+        {
+          "date": "2026-05-04",
+          "doseppm": 28,
+          "bswPct": 0.63,
+          "saltPtb": 9.7
+        },
+        {
+          "date": "2026-05-18",
+          "doseppm": 30,
+          "bswPct": 0.5,
+          "saltPtb": 8.3
+        },
+        {
+          "date": "2026-06-01",
+          "doseppm": 32,
+          "bswPct": 0.37,
+          "saltPtb": 6.9
+        },
+        {
+          "date": "2026-06-15",
+          "doseppm": 34,
+          "bswPct": 0.25,
+          "saltPtb": 5.5
+        },
+        {
+          "date": "2026-06-29",
+          "doseppm": 36,
+          "bswPct": 0.2,
+          "saltPtb": 5.0
+        },
+        {
+          "date": "2026-07-13",
+          "doseppm": 38,
+          "bswPct": 0.18,
+          "saltPtb": 4.8
+        },
+        {
+          "date": "2026-07-27",
+          "doseppm": 41,
+          "bswPct": 0.17,
+          "saltPtb": 4.7
+        },
+        {
+          "date": "2026-08-10",
+          "doseppm": 44,
+          "bswPct": 0.2,
+          "saltPtb": 5.0
+        },
+        {
+          "date": "2026-08-24",
+          "doseppm": 47,
+          "bswPct": 0.22,
+          "saltPtb": 5.2
+        },
+        {
+          "date": "2026-09-07",
+          "doseppm": 50,
+          "bswPct": 0.33,
+          "saltPtb": 6.4
+        },
+        {
+          "date": "2026-09-21",
+          "doseppm": 53,
+          "bswPct": 0.43,
+          "saltPtb": 7.5
+        },
+        {
+          "date": "2026-10-05",
+          "doseppm": 56,
+          "bswPct": 0.54,
+          "saltPtb": 8.7
+        }
+      ]
+    },
+    {
+      "pointId": "wafra-gcw1-manifold-a",
+      "history": [
+        {
+          "date": "2026-05-04",
+          "doseppm": 24,
+          "bswPct": 0.63,
+          "saltPtb": 9.7
+        },
+        {
+          "date": "2026-05-18",
+          "doseppm": 26,
+          "bswPct": 0.5,
+          "saltPtb": 8.3
+        },
+        {
+          "date": "2026-06-01",
+          "doseppm": 28,
+          "bswPct": 0.37,
+          "saltPtb": 6.9
+        },
+        {
+          "date": "2026-06-15",
+          "doseppm": 30,
+          "bswPct": 0.25,
+          "saltPtb": 5.5
+        },
+        {
+          "date": "2026-06-29",
+          "doseppm": 32,
+          "bswPct": 0.2,
+          "saltPtb": 5.0
+        },
+        {
+          "date": "2026-07-13",
+          "doseppm": 34,
+          "bswPct": 0.18,
+          "saltPtb": 4.8
+        },
+        {
+          "date": "2026-07-27",
+          "doseppm": 37,
+          "bswPct": 0.17,
+          "saltPtb": 4.7
+        },
+        {
+          "date": "2026-08-10",
+          "doseppm": 40,
+          "bswPct": 0.2,
+          "saltPtb": 5.0
+        },
+        {
+          "date": "2026-08-24",
+          "doseppm": 43,
+          "bswPct": 0.22,
+          "saltPtb": 5.2
+        },
+        {
+          "date": "2026-09-07",
+          "doseppm": 46,
+          "bswPct": 0.33,
+          "saltPtb": 6.4
+        },
+        {
+          "date": "2026-09-21",
+          "doseppm": 49,
+          "bswPct": 0.43,
+          "saltPtb": 7.5
+        },
+        {
+          "date": "2026-10-05",
+          "doseppm": 52,
+          "bswPct": 0.54,
+          "saltPtb": 8.7
+        }
+      ]
     }
   ]
 }

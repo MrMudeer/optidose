@@ -10,8 +10,8 @@ const r = (n: number, d: number) => Math.round(n * 10 ** d) / 10 ** d;
 export async function POST(req: Request) {
   const body = await readSmallJson(req, 5_000);
   if (body === undefined) return Response.json({ error: "Invalid request." }, { status: 400 });
-  const { input, point } = toRecommendInput(sanitizeFields(body));
-  if (!input || !point) return Response.json({ error: "Readings are missing or out of range." }, { status: 400 });
+  const { input, point, product, evidence } = toRecommendInput(sanitizeFields(body));
+  if (!input || !point || !product) return Response.json({ error: "Readings are missing or out of range." }, { status: 400 });
   if (rateLimited(req)) {
     return Response.json({ error: "Too many AI requests right now. Please wait a minute and try again." }, { status: 429 });
   }
@@ -21,6 +21,9 @@ export async function POST(req: Request) {
 
   const facts = {
     injectionPoint: point.name,
+    selectedProduct: product.name,
+    switchingFromProductInUse: Boolean(input.switchingProduct),
+    evidence: evidence?.source === "bottle test" ? "bottle test of this product on this crude" : "this point's field results",
     action: rec.action,
     currentDosePpm: input.today.currentDoseppm,
     recommendedDosePpm: rec.recommendedDoseppm,

@@ -3,13 +3,15 @@
 import type { RecommendInput } from "@/lib/domain/recommend";
 import { validateScreening } from "@/lib/domain/screening";
 import { parseNumber } from "@/lib/parse";
-import { currentFor, findPoint, historyFor, type Point } from "@/lib/points";
+import { currentFor, findPoint, type Point } from "@/lib/points";
+import { evidenceFor, findProduct, type Product, type ProductEvidence } from "@/lib/products";
 import { fmtNum } from "@/lib/format";
 
 export const FIELD_KEYS = [
   "company",
   "oilfield",
   "pointId",
+  "productId",
   "sampleId",
   "sampleDate",
   "inletWaterPct",
@@ -34,13 +36,14 @@ export const EMPTY_FIELDS: AnalysisFields = Object.fromEntries(FIELD_KEYS.map((k
 const MAX_LEN = 80;
 
 export function sampleIdFor(point: Point, date: string): string {
-  // e.g. S-1128-GC4MA: date (MMDD) + point initials.
-  const initials = point.id
-    .split("-")
-    .map((part, i) => (i === 0 ? part : part[0]))
+  // e.g. S-1128-BUR-MA: date (MMDD) + field + injection point initials, from the point's name.
+  const [site, injection = ""] = point.name.split("·").map((s) => s.trim());
+  const initials = injection
+    .split(/\s+/)
+    .map((w) => (/^\d+$/.test(w) ? w : w[0]))
     .join("")
     .toUpperCase();
-  return `S-${date.slice(5).replace("-", "")}-${initials}`;
+  return `S-${date.slice(5).replace("-", "")}-${site.slice(0, 3).toUpperCase()}${initials ? `-${initials}` : ""}`;
 }
 
 /** Prefill every reading from the point's typical crude and latest operating record. */
@@ -51,6 +54,7 @@ export function fieldsForPoint(point: Point, date: string): AnalysisFields {
     company: point.company,
     oilfield: point.oilfield,
     pointId: point.id,
+    productId: point.product,
     sampleId: sampleIdFor(point, date),
     sampleDate: date,
     inletWaterPct: String(t.inletWaterPct),
@@ -68,7 +72,7 @@ export function fieldsForPoint(point: Point, date: string): AnalysisFields {
   };
 }
 
-/** Illustrative sample: GC-4 Manifold A today, with a wetter crude than usual (30 % vs 25 % water). */
+/** Illustrative sample: Burgan GC-A Manifold A today, with its current product and a wetter crude than usual (30 % vs 25 % water). */
 export function sampleFields(point: Point, date: string): AnalysisFields {
   return { ...fieldsForPoint(point, date), inletWaterPct: "30" };
 }
@@ -100,8 +104,15 @@ export function sanitizeFields(raw: unknown): AnalysisFields {
 export type FieldErrors = Partial<Record<FieldKey, string>>;
 
 /** Validate and convert the form into the recommendation input. */
-export function toRecommendInput(f: AnalysisFields): { input: RecommendInput | null; point: Point | null; errors: FieldErrors } {
+export function toRecommendInput(f: AnalysisFields): {
+  input: RecommendInput | null;
+  point: Point | null;
+  product: Product | null;
+  evidence: ProductEvidence | null;
+  errors: FieldErrors;
+} {
   const point = findPoint(f.pointId);
+  const product = findProduct(f.productId);
   const n = (k: FieldKey) => parseNumber(f[k]);
   const conditions = {
     inletWaterPct: n("inletWaterPct"),
@@ -117,22 +128,29 @@ export function toRecommendInput(f: AnalysisFields): { input: RecommendInput | n
   };
   const errors: FieldErrors = { ...validateScreening(conditions) };
   if (!point) errors.pointId = "Choose the injection point.";
+  if (!product) errors.productId = "Choose the demulsifier product.";
   if (!Number.isFinite(conditions.priceKdPerL)) errors.priceKdPerL = "Enter the chemical price (KD/L).";
   const bsw = n("outletBswPct");
   const salt = n("outletSaltPtb");
   if (!(Number.isFinite(bsw) && bsw >= 0 && bsw <= 100)) errors.outletBswPct = "Enter today's outlet BS&W (0 to 100 %).";
   if (!(Number.isFinite(salt) && salt >= 0 && salt <= 1000)) errors.outletSaltPtb = "Enter today's outlet salt (0 to 1,000 PTB).";
-  if (Object.keys(errors).length > 0 || !point) return { input: null, point, errors };
-  const h = historyFor(point.id);
+  if (Object.keys(errors).length > 0 || !point || !product) return { input: null, point, product, evidence: null, errors };
+  const evidence = evidenceFor(product.id, point);
+  const switchingProduct = product.id !== point.product;
+  // Today's dose and cost are for the product in use now; its price is the point's recorded price.
+  const currentPriceKdPerL = switchingProduct ? (findProduct(point.product)?.priceKdPerL ?? point.latest.priceKdPerL) : conditions.priceKdPerL;
   return {
     point,
+    product,
+    evidence,
     errors,
     input: {
       pointId: point.id,
-      history: h.rows,
-      bottleTest: h.bottleTest,
+      history: evidence?.rows ?? [],
+      bottleTest: evidence?.bottleTest ?? null,
       typical: point.typical,
-      today: { ...conditions, outletBswPct: bsw, outletSaltPtb: salt },
+      today: { ...conditions, currentPriceKdPerL, outletBswPct: bsw, outletSaltPtb: salt },
+      switchingProduct,
     },
   };
 }
