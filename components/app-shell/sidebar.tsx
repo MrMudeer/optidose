@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Gauge, History, LayoutDashboard, Scale, ScanText, type LucideIcon } from "lucide-react";
+import { Gauge, History, LayoutDashboard, Scale, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type Item = { href: string; label: string; icon: LucideIcon };
@@ -14,7 +14,6 @@ const ITEMS: Item[] = [
   { href: "/dose-advisor", label: "Dose Advisor", icon: Gauge },
   { href: "/history", label: "Sample History", icon: History },
   { href: "/vendors", label: "Vendor Comparison", icon: Scale },
-  { href: "/lab-reader", label: "Lab Reader (AI)", icon: ScanText },
 ];
 
 function useActive() {

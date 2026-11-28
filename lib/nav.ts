@@ -19,10 +19,5 @@ export const NAV_ITEMS: NavItem[] = [
     title: "Vendor Comparison",
     purpose: "Bottle tests for several products in → cost per 1,000 bbl treated to spec, ranking and best product + dose out.",
   },
-  {
-    href: "/lab-reader",
-    short: "Lab Reader (AI)",
-    title: "AI Lab Sheet Reader",
-    purpose: "Photo of a lab sheet in → structured, editable results with confidence out, ready for Dose Check.",
-  },
+
 ];
