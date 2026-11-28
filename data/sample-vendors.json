@@ -1,0 +1,70 @@
+{
+  "label": "Illustrative data",
+  "description": "Standard bottle test of three demulsifiers on the same fresh sample (same temperature, mixing and settling time). Matches the PROPOSAL.md section 6 example: sweet spots A 38, B 21, C 30 ppm.",
+  "protocol": {
+    "date": "2026-10-22",
+    "sample": "Fresh wet-crude sample, GC-4 manifold A inlet",
+    "temperatureC": 60,
+    "settlingMin": 30,
+    "blindCoded": true
+  },
+  "spec": { "bswPctMax": 0.5, "saltPtbMax": 10, "safetyMarginBswPctPoints": 0.2 },
+  "currentProductId": "A",
+  "currentDoseppm": 45,
+  "flowBblPerDay": 40000,
+  "products": [
+    {
+      "id": "A",
+      "name": "Vendor A (current)",
+      "priceKdPerL": 2.2,
+      "note": "Overdosing-prone",
+      "bottleTest": [
+        { "doseppm": 15, "residualBswPct": 2.10, "saltPtb": 30.0 },
+        { "doseppm": 21, "residualBswPct": 1.50, "saltPtb": 22.0 },
+        { "doseppm": 25, "residualBswPct": 1.15, "saltPtb": 17.0 },
+        { "doseppm": 30, "residualBswPct": 0.80, "saltPtb": 12.5 },
+        { "doseppm": 34, "residualBswPct": 0.55, "saltPtb": 9.8 },
+        { "doseppm": 38, "residualBswPct": 0.18, "saltPtb": 4.6 },
+        { "doseppm": 42, "residualBswPct": 0.17, "saltPtb": 4.4 },
+        { "doseppm": 46, "residualBswPct": 0.21, "saltPtb": 5.0 }
+      ]
+    },
+    {
+      "id": "B",
+      "name": "Vendor B",
+      "priceKdPerL": 3.0,
+      "note": "Recommend field trial",
+      "bottleTest": [
+        { "doseppm": 15, "residualBswPct": 0.95, "saltPtb": 15.5 },
+        { "doseppm": 18, "residualBswPct": 0.58, "saltPtb": 10.6 },
+        { "doseppm": 21, "residualBswPct": 0.15, "saltPtb": 3.9 },
+        { "doseppm": 25, "residualBswPct": 0.13, "saltPtb": 3.6 },
+        { "doseppm": 30, "residualBswPct": 0.14, "saltPtb": 3.8 },
+        { "doseppm": 34, "residualBswPct": 0.18, "saltPtb": 4.3 },
+        { "doseppm": 38, "residualBswPct": 0.26, "saltPtb": 5.5 },
+        { "doseppm": 46, "residualBswPct": 0.44, "saltPtb": 8.2 }
+      ]
+    },
+    {
+      "id": "C",
+      "name": "Vendor C",
+      "priceKdPerL": 2.6,
+      "note": "Slow water drop",
+      "bottleTest": [
+        { "doseppm": 15, "residualBswPct": 1.70, "saltPtb": 25.0 },
+        { "doseppm": 21, "residualBswPct": 1.05, "saltPtb": 16.0 },
+        { "doseppm": 25, "residualBswPct": 0.62, "saltPtb": 11.0 },
+        { "doseppm": 30, "residualBswPct": 0.24, "saltPtb": 5.8 },
+        { "doseppm": 34, "residualBswPct": 0.22, "saltPtb": 5.4 },
+        { "doseppm": 38, "residualBswPct": 0.23, "saltPtb": 5.6 },
+        { "doseppm": 42, "residualBswPct": 0.27, "saltPtb": 6.1 },
+        { "doseppm": 46, "residualBswPct": 0.34, "saltPtb": 7.0 }
+      ]
+    }
+  ],
+  "expected": {
+    "costPer1000BblFormula": "doseppm x 0.158987 L x priceKdPerL",
+    "costPer1000BblKd": { "A": 13.29, "B": 10.02, "C": 12.40 },
+    "cheapestToSpec": "B"
+  }
+}

@@ -29,6 +29,8 @@ Drop the AI bonus if it threatens Milestone 5.
 - No login, no database. Sample data in /data as JSON.
 - Settings (shared): BS&W spec 0.5 %, salt spec 10 PTB, safety margins; every savings figure shows BS&W and salt vs spec,
   and to-spec claims are hidden when either is missing.
+- Safety margin (editable setting): default 0.2 percentage points of BS&W, so recommendations target BS&W ≤ 0.30 %
+  against the 0.5 % spec. Features 2 and 3 use it to pick the lowest passing dose. Defaults live in data/settings-default.json.
 
 ## Feature 1: Dose Check (Milestone 2)
 Input: injection point, demulsifier pump rate (L/day), wet-crude flow (bbl/day), latest outlet BS&W (%) and salt (PTB), price per litre (KD).

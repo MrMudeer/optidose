@@ -1,0 +1,9 @@
+{
+  "label": "Illustrative data",
+  "description": "Default shared settings. Engineers can edit every value in the app; these are only the starting values.",
+  "spec": { "bswPctMax": 0.5, "saltPtbMax": 10 },
+  "safetyMargin": {
+    "bswPctPoints": 0.2,
+    "note": "Recommendations target BS&W <= spec - margin (default 0.5 - 0.2 = 0.30 %)."
+  }
+}
