@@ -33,7 +33,8 @@ const ROWS = seed.points.map((p) => ({
   point: p,
   result: checkDose({ ...p.latest, band: p.band, referenceFlowBblPerDay: p.referenceFlowBblPerDay }, DEFAULT_SPEC),
 }));
-const short = (name: string) => name.replace(`${seed.gatheringCentre} `, "");
+// Names stay in full: GC-4 and GC-7 both have a "Manifold A".
+const short = (name: string) => name;
 
 export default function Home() {
   const savingKd = ROWS.reduce((s, r) => s + (r.result.potentialSavingKdPerYear ?? 0), 0);
@@ -67,7 +68,7 @@ export default function Home() {
         <div className="space-y-1.5">
           <h1 className="text-[32px] leading-10 font-semibold tracking-[-0.025em]">Overview</h1>
           <p className="text-sm leading-[22px] text-muted-foreground max-w-[68ch]">
-            {ROWS.length} injection points at Gathering Centre {seed.gatheringCentre}, checked against spec (BS&amp;W &lt;{" "}
+            {ROWS.length} injection points at gathering centres {seed.gatheringCentre}, checked against spec (BS&amp;W &lt;{" "}
             {DEFAULT_SPEC.bswSpecPct} % vol, salt &lt; {DEFAULT_SPEC.saltSpecPtb} PTB) from their latest lab results.
           </p>
         </div>
@@ -155,7 +156,7 @@ export default function Home() {
             </p>
           </div>
           <Link
-            href="/dose-check"
+            href="/dose-advisor"
             className="inline-flex h-10 shrink-0 items-center gap-2 rounded-xl bg-white px-4 text-sm font-medium ring-1 ring-border transition-colors duration-150 ease-out hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-primary"
           >
             Review in Dose Check

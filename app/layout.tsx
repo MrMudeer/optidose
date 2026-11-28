@@ -29,7 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 <span className="text-base font-semibold tracking-[0.04em]">OPTIDOSE</span>
               </Link>
               <div className="hidden lg:block text-sm text-muted-foreground">
-                Gathering Centre <span className="text-foreground font-medium">GC-7</span>
+                Gathering centres <span className="text-foreground font-medium">GC-4 · GC-7</span>
                 <span className="mx-2 text-tertiary">/</span>
                 Demulsifier dosing from lab results
               </div>

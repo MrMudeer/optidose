@@ -2,7 +2,7 @@
   "label": "Illustrative data",
   "description": "Historical dose vs outlet quality for one injection point, plus one bottle test on a fresh sample. U-shaped: under-treat below ~25 ppm, sweet spot ~28-32 ppm, over-treat above ~45 ppm.",
   "injectionPoint": {
-    "id": "GC-4-A",
+    "id": "gc4-manifold-a",
     "name": "GC-4 manifold A",
     "product": "Vendor A demulsifier",
     "currentDoseppm": 45,
@@ -10,23 +10,102 @@
     "rateLPerDay": 286.2,
     "priceKdPerL": 2.2
   },
-  "spec": { "bswPctMax": 0.5, "saltPtbMax": 10, "safetyMarginBswPctPoints": 0.2 },
+  "spec": {
+    "bswPctMax": 0.5,
+    "saltPtbMax": 10,
+    "safetyMarginBswPctPoints": 0.2
+  },
   "history": [
-    { "date": "2026-05-04", "doseppm": 20, "bswPct": 1.10, "saltPtb": 18.0 },
-    { "date": "2026-05-11", "doseppm": 22, "bswPct": 0.85, "saltPtb": 14.5 },
-    { "date": "2026-05-18", "doseppm": 24, "bswPct": 0.62, "saltPtb": 11.6 },
-    { "date": "2026-05-25", "doseppm": 26, "bswPct": 0.42, "saltPtb": 8.6 },
-    { "date": "2026-06-01", "doseppm": 28, "bswPct": 0.24, "saltPtb": 5.6 },
-    { "date": "2026-06-08", "doseppm": 30, "bswPct": 0.18, "saltPtb": 4.8 },
-    { "date": "2026-06-15", "doseppm": 32, "bswPct": 0.16, "saltPtb": 4.5 },
-    { "date": "2026-06-29", "doseppm": 35, "bswPct": 0.15, "saltPtb": 4.4 },
-    { "date": "2026-07-13", "doseppm": 38, "bswPct": 0.16, "saltPtb": 4.5 },
-    { "date": "2026-07-27", "doseppm": 42, "bswPct": 0.19, "saltPtb": 4.9 },
-    { "date": "2026-08-10", "doseppm": 45, "bswPct": 0.22, "saltPtb": 5.3 },
-    { "date": "2026-08-24", "doseppm": 48, "bswPct": 0.33, "saltPtb": 6.8 },
-    { "date": "2026-09-07", "doseppm": 50, "bswPct": 0.41, "saltPtb": 8.0 },
-    { "date": "2026-09-21", "doseppm": 52, "bswPct": 0.53, "saltPtb": 9.9 },
-    { "date": "2026-10-05", "doseppm": 55, "bswPct": 0.71, "saltPtb": 12.4 }
+    {
+      "date": "2026-05-04",
+      "doseppm": 20,
+      "bswPct": 1.1,
+      "saltPtb": 18.0
+    },
+    {
+      "date": "2026-05-11",
+      "doseppm": 22,
+      "bswPct": 0.85,
+      "saltPtb": 14.5
+    },
+    {
+      "date": "2026-05-18",
+      "doseppm": 24,
+      "bswPct": 0.62,
+      "saltPtb": 11.6
+    },
+    {
+      "date": "2026-05-25",
+      "doseppm": 26,
+      "bswPct": 0.42,
+      "saltPtb": 8.6
+    },
+    {
+      "date": "2026-06-01",
+      "doseppm": 28,
+      "bswPct": 0.24,
+      "saltPtb": 5.6
+    },
+    {
+      "date": "2026-06-08",
+      "doseppm": 30,
+      "bswPct": 0.18,
+      "saltPtb": 4.8
+    },
+    {
+      "date": "2026-06-15",
+      "doseppm": 32,
+      "bswPct": 0.16,
+      "saltPtb": 4.5
+    },
+    {
+      "date": "2026-06-29",
+      "doseppm": 35,
+      "bswPct": 0.15,
+      "saltPtb": 4.4
+    },
+    {
+      "date": "2026-07-13",
+      "doseppm": 38,
+      "bswPct": 0.16,
+      "saltPtb": 4.5
+    },
+    {
+      "date": "2026-07-27",
+      "doseppm": 42,
+      "bswPct": 0.19,
+      "saltPtb": 4.9
+    },
+    {
+      "date": "2026-08-10",
+      "doseppm": 45,
+      "bswPct": 0.22,
+      "saltPtb": 5.3
+    },
+    {
+      "date": "2026-08-24",
+      "doseppm": 48,
+      "bswPct": 0.33,
+      "saltPtb": 6.8
+    },
+    {
+      "date": "2026-09-07",
+      "doseppm": 50,
+      "bswPct": 0.41,
+      "saltPtb": 8.0
+    },
+    {
+      "date": "2026-09-21",
+      "doseppm": 52,
+      "bswPct": 0.53,
+      "saltPtb": 9.9
+    },
+    {
+      "date": "2026-10-05",
+      "doseppm": 55,
+      "bswPct": 0.71,
+      "saltPtb": 12.4
+    }
   ],
   "bottleTest": {
     "date": "2026-10-20",
@@ -35,14 +114,55 @@
     "settlingMin": 30,
     "optimumDoseppm": 28,
     "results": [
-      { "doseppm": 10, "residualBswPct": 2.40, "waterDropMl30Min": 6,  "interface": "poor (rag layer)" },
-      { "doseppm": 20, "residualBswPct": 0.90, "waterDropMl30Min": 14, "interface": "fair" },
-      { "doseppm": 25, "residualBswPct": 0.45, "waterDropMl30Min": 18, "interface": "good" },
-      { "doseppm": 28, "residualBswPct": 0.20, "waterDropMl30Min": 21, "interface": "clean" },
-      { "doseppm": 30, "residualBswPct": 0.18, "waterDropMl30Min": 21, "interface": "clean" },
-      { "doseppm": 35, "residualBswPct": 0.17, "waterDropMl30Min": 22, "interface": "clean" },
-      { "doseppm": 40, "residualBswPct": 0.22, "waterDropMl30Min": 21, "interface": "good" },
-      { "doseppm": 50, "residualBswPct": 0.45, "waterDropMl30Min": 17, "interface": "fair (hazy water)" }
-    ]
+      {
+        "doseppm": 10,
+        "residualBswPct": 2.4,
+        "waterDropMl30Min": 6,
+        "interface": "poor (rag layer)"
+      },
+      {
+        "doseppm": 20,
+        "residualBswPct": 0.9,
+        "waterDropMl30Min": 14,
+        "interface": "fair"
+      },
+      {
+        "doseppm": 25,
+        "residualBswPct": 0.45,
+        "waterDropMl30Min": 18,
+        "interface": "good"
+      },
+      {
+        "doseppm": 28,
+        "residualBswPct": 0.2,
+        "waterDropMl30Min": 21,
+        "interface": "clean"
+      },
+      {
+        "doseppm": 30,
+        "residualBswPct": 0.18,
+        "waterDropMl30Min": 21,
+        "interface": "clean"
+      },
+      {
+        "doseppm": 35,
+        "residualBswPct": 0.17,
+        "waterDropMl30Min": 22,
+        "interface": "clean"
+      },
+      {
+        "doseppm": 40,
+        "residualBswPct": 0.22,
+        "waterDropMl30Min": 21,
+        "interface": "good"
+      },
+      {
+        "doseppm": 50,
+        "residualBswPct": 0.45,
+        "waterDropMl30Min": 17,
+        "interface": "fair (hazy water)"
+      }
+    ],
+    "injectionPointId": "gc4-manifold-a"
   }
 }

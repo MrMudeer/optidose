@@ -59,7 +59,7 @@ export function PointsExplorer({ rows, initialId }: { rows: PointRow[]; initialI
             <h2 className="text-[15px] font-semibold leading-[22px]">Injection points</h2>
             <p className="text-xs text-muted-foreground">Latest lab result per point · select a row for details</p>
           </div>
-          <Link href="/dose-check" className="text-sm font-medium text-primary hover:underline underline-offset-4">
+          <Link href="/dose-advisor" className="text-sm font-medium text-primary hover:underline underline-offset-4">
             Open Dose Check
           </Link>
         </header>
@@ -171,7 +171,7 @@ export function PointsExplorer({ rows, initialId }: { rows: PointRow[]; initialI
         <p className="px-6 pt-3 text-xs leading-[18px] text-muted-foreground text-pretty">{sel.reason}</p>
         <div className="p-6 pt-5">
           <Link
-            href="/dose-check"
+            href="/dose-advisor"
             className="flex h-11 items-center justify-center gap-2 rounded-xl bg-primary text-sm font-semibold text-primary-foreground transition-colors duration-150 ease-out hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             Open Dose Check

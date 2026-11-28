@@ -7,9 +7,9 @@ export type NavItem = {
 
 export const NAV_ITEMS: NavItem[] = [
   {
-    href: "/dose-check",
-    short: "Dose Check",
-    title: "Dose Check",
+    href: "/dose-advisor",
+    short: "Dose Advisor",
+    title: "Dose Advisor",
     purpose: "Pump rate and crude flow in → actual dose (ppm), status, yearly chemical cost and quality vs spec out.",
   },
   {

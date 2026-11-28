@@ -117,6 +117,7 @@ describe("seed data covers every status", () => {
       ]),
     );
     expect(got).toEqual({
+      "gc4-manifold-a": "overdosed",
       "gc7-manifold-a": "on_target",
       "gc7-manifold-b": "overdosed",
       "gc7-manifold-c": "underdosed",

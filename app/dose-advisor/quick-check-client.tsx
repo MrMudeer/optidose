@@ -1,8 +1,11 @@
 "use client";
 
 import { useMemo, useState, type ReactNode } from "react";
-import { Info, RotateCcw } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { ArrowRight, Info, RotateCcw } from "lucide-react";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { Label } from "@/components/ui/label";
 import {
   BandGauge,
@@ -14,7 +17,6 @@ import {
   type Tone,
 } from "@/components/feature/feature-shell";
 import { NumberField, parseNumber } from "@/components/feature/number-field";
-import seed from "@/data/injection-points.json";
 import {
   checkDose,
   STATUS_LABEL,
@@ -23,12 +25,11 @@ import {
   type DoseStatus,
 } from "@/lib/domain/dose-check";
 import type { QualityLevel } from "@/lib/domain/quality";
-import { DEFAULT_SPEC } from "@/lib/domain/settings";
+import { bswAimPct, DEFAULT_SPEC, saltAimPtb } from "@/lib/domain/settings";
+import { AdvisorTabs, Notice, StepBar } from "@/components/workflow/step-bar";
+import { DEFAULT_POINT_ID, POINTS, resolvePoint, SECOND_SAMPLE_POINT_ID, type Point } from "@/lib/points";
 import { fmtNum } from "@/lib/format";
 
-type Point = (typeof seed.points)[number];
-const POINTS: Point[] = seed.points;
-const SAMPLE_POINT_ID = "gc7-manifold-b";
 
 type Fields = {
   rateLPerDay: string;
@@ -63,24 +64,30 @@ const STATUS_TONE: Record<DoseStatus, Tone> = {
 const QUALITY_TONE: Record<QualityLevel, Tone> = { ok: "on-target", marginal: "neutral", off: "overdosed" };
 const QUALITY_LABEL: Record<QualityLevel, string> = { ok: "In spec", marginal: "Near limit", off: "Off spec" };
 
-export function DoseCheckClient() {
-  const [pointId, setPointId] = useState<string>(SAMPLE_POINT_ID);
-  const [fields, setFields] = useState<Fields>(EMPTY);
+export function QuickCheckClient() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const urlPoint = searchParams.get("point");
+  const [initial] = useState(() => resolvePoint(urlPoint));
+  const [pointId, setPointId] = useState<string>(initial.point.id);
+  // A link with ?point=… opens that point filled in; a bare link starts empty (Load sample fills it).
+  const [fields, setFields] = useState<Fields>(() => (urlPoint && !initial.unknown ? fieldsFromPoint(initial.point) : EMPTY));
+  const [unknownNotice, setUnknownNotice] = useState(initial.unknown);
   const point = POINTS.find((p) => p.id === pointId) ?? POINTS[0];
 
   const set = (k: keyof Fields) => (v: string) => setFields((f) => ({ ...f, [k]: v }));
 
-  const loadSample = () => {
-    const p = POINTS.find((x) => x.id === SAMPLE_POINT_ID)!;
+  const selectPoint = (p: Point) => {
     setPointId(p.id);
     setFields(fieldsFromPoint(p));
+    setUnknownNotice(false);
+    router.replace(`${pathname}?point=${encodeURIComponent(p.id)}`, { scroll: false });
   };
-
+  const loadSample = (id: string = DEFAULT_POINT_ID) => selectPoint(POINTS.find((x) => x.id === id)!);
   const choosePoint = (id: string) => {
     const p = POINTS.find((x) => x.id === id);
-    if (!p) return;
-    setPointId(id);
-    setFields(fieldsFromPoint(p));
+    if (p) selectPoint(p);
   };
 
   const isEmpty = Object.values(fields).every((v) => v.trim() === "");
@@ -103,8 +110,12 @@ export function DoseCheckClient() {
   const showErrors = !isEmpty;
 
   return (
+    <div className="space-y-6">
+      <StepBar current={1} pointId={point.id} />
+      <AdvisorTabs active="quick" pointId={point.id} />
+      {unknownNotice ? <Notice>That injection point was not found, so the sample point {point.name} is shown.</Notice> : null}
     <FeatureShell
-      title="Dose Check"
+      title="Dose Advisor"
       purpose="Is this injection point getting the right amount of demulsifier? Enter the pump rate, crude flow and latest lab results to get the actual dose, its status and what it costs per year."
       input={
         <Panel
@@ -119,7 +130,7 @@ export function DoseCheckClient() {
                 <RotateCcw className="size-4" aria-hidden />
                 Clear
               </Button>
-              <Button onClick={loadSample} className="h-9 rounded-lg px-4 hover:bg-primary-hover">
+              <Button onClick={() => loadSample()} className="h-9 rounded-lg px-4 hover:bg-primary-hover">
                 Load sample
               </Button>
             </div>
@@ -221,8 +232,19 @@ export function DoseCheckClient() {
                 (bbl/day) × 158.99 L/bbl) × 1,000,000
               </p>
               <p>
-                Spec: BS&amp;W &lt; {DEFAULT_SPEC.bswSpecPct} % vol, salt &lt; {DEFAULT_SPEC.saltSpecPtb} PTB. Safety
-                margin {DEFAULT_SPEC.safetyMarginFraction * 100} % below spec. PTB = pounds of salt per 1,000 barrels.
+                Spec: BS&amp;W &lt; {DEFAULT_SPEC.bswSpecPct} % vol, salt &lt; {DEFAULT_SPEC.saltSpecPtb} PTB. Aim with
+                safety margin: BS&amp;W ≤ {fmtNum(bswAimPct(DEFAULT_SPEC), 2)} % vol, salt ≤{" "}
+                {fmtNum(saltAimPtb(DEFAULT_SPEC), 0)} PTB. PTB = pounds of salt per 1,000 barrels.
+              </p>
+              <p>
+                Second sample:{" "}
+                <button
+                  type="button"
+                  onClick={() => loadSample(SECOND_SAMPLE_POINT_ID)}
+                  className="font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  load GC-7 Manifold B
+                </button>
               </p>
             </div>
           </div>
@@ -277,7 +299,7 @@ export function DoseCheckClient() {
                   </div>
                   <div className="mt-1 text-xs leading-4 text-muted-foreground">
                     {result.potentialSavingKdPerYear !== null
-                      ? `If trimmed to ${point.band?.maxppm} ppm (${fmtNum(result.rateAtBandMaxLPerDay ?? 0, 0)} L/day) with quality in spec. Needs a step-down trial to prove.`
+                      ? `Estimate if trimmed to the band top (${point.band?.maxppm} ppm, ${fmtNum(result.rateAtBandMaxLPerDay ?? 0, 0)} L/day), quality in spec. Find the evidence-based target in Sweet Spot.`
                       : "Only shown when overdosed and quality is in spec with margin."}
                   </div>
                 </div>
@@ -310,6 +332,21 @@ export function DoseCheckClient() {
                 ))}
               </div>
 
+              {result.status === "overdosed" ? (
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl bg-primary-soft p-4 ring-1 ring-primary/20">
+                  <p className="text-sm text-foreground">
+                    Overdosed. Next step: find the lowest dose that still keeps quality in spec, from this point&apos;s lab history.
+                  </p>
+                  <Link
+                    href={`/sweet-spot?point=${encodeURIComponent(point.id)}`}
+                    className={cn(buttonVariants(), "h-10 shrink-0 rounded-lg px-4 hover:bg-primary-hover")}
+                  >
+                    Find sweet spot
+                    <ArrowRight className="size-4" aria-hidden />
+                  </Link>
+                </div>
+              ) : null}
+
               {result.rateAtBandMidLPerDay !== null ? (
                 <p className="text-xs leading-4 text-muted-foreground">
                   Pump rate for the middle of the band at this flow:{" "}
@@ -322,6 +359,7 @@ export function DoseCheckClient() {
         </Panel>
       }
     />
+    </div>
   );
 }
 
