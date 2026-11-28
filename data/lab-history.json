@@ -65,7 +65,8 @@
           "saltPtb": 5.3,
           "oilInWaterppm": 45
         }
-      ]
+      ],
+      "labelSide": "right"
     },
     {
       "pointId": "gc7-manifold-a",
@@ -130,7 +131,8 @@
           "saltPtb": 5.0,
           "oilInWaterppm": 41
         }
-      ]
+      ],
+      "labelSide": "right"
     },
     {
       "pointId": "gc7-manifold-b",
@@ -195,12 +197,13 @@
           "saltPtb": 4.0,
           "oilInWaterppm": 38
         }
-      ]
+      ],
+      "labelSide": "left"
     },
     {
       "pointId": "gc7-manifold-c",
-      "lat": 28.8,
-      "lng": 47.65,
+      "lat": 28.82,
+      "lng": 47.66,
       "doseChangeDate": "2026-11-04",
       "doseChangeNote": "Dose cut 24 → 20.6 ppm",
       "results": [
@@ -260,12 +263,13 @@
           "saltPtb": 13.0,
           "oilInWaterppm": 80
         }
-      ]
+      ],
+      "labelSide": "left"
     },
     {
       "pointId": "gc7-flowline-d",
-      "lat": 28.95,
-      "lng": 47.99,
+      "lat": 28.99,
+      "lng": 47.88,
       "doseChangeDate": "2026-11-04",
       "doseChangeNote": "Flow up 30 %, pump not re-set",
       "results": [
@@ -325,7 +329,8 @@
           "saltPtb": 9.0,
           "oilInWaterppm": 64
         }
-      ]
+      ],
+      "labelSide": "right"
     },
     {
       "pointId": "gc7-desalter-inlet",
@@ -390,12 +395,13 @@
           "saltPtb": 12.0,
           "oilInWaterppm": 82
         }
-      ]
+      ],
+      "labelSide": "left"
     },
     {
       "pointId": "gc7-new-well-e",
-      "lat": 29.15,
-      "lng": 48.0,
+      "lat": 29.16,
+      "lng": 47.99,
       "doseChangeDate": "2026-11-04",
       "doseChangeNote": "Dose unchanged; new water source tied in",
       "results": [
@@ -455,12 +461,13 @@
           "saltPtb": 6.0,
           "oilInWaterppm": 50
         }
-      ]
+      ],
+      "labelSide": "left"
     },
     {
       "pointId": "ahmadi-gcd-manifold-b",
-      "lat": 29.08,
-      "lng": 48.08,
+      "lat": 29.07,
+      "lng": 48.09,
       "doseChangeDate": "2026-11-04",
       "doseChangeNote": "Dose unchanged at 24 ppm",
       "results": [
@@ -520,12 +527,13 @@
           "saltPtb": 4.2,
           "oilInWaterppm": 30
         }
-      ]
+      ],
+      "labelSide": "right"
     },
     {
       "pointId": "umm-gudair-gc1-header-2",
-      "lat": 28.85,
-      "lng": 47.6,
+      "lat": 28.72,
+      "lng": 47.58,
       "doseChangeDate": "2026-11-04",
       "doseChangeNote": "Dose raised 36 → 38 ppm; tight emulsion",
       "results": [
@@ -585,7 +593,8 @@
           "saltPtb": 7.6,
           "oilInWaterppm": 73
         }
-      ]
+      ],
+      "labelSide": "left"
     },
     {
       "pointId": "wafra-gcw1-manifold-a",
@@ -650,7 +659,8 @@
           "saltPtb": 6.5,
           "oilInWaterppm": 91
         }
-      ]
+      ],
+      "labelSide": "right"
     }
   ]
 }

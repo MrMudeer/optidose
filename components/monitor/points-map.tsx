@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import "leaflet/dist/leaflet.css";
 import type { DivIcon, Map as LeafletMap, Marker } from "leaflet";
 
-export type MapPoint = { id: string; name: string; lat: number; lng: number; color: string; label: string; attention?: boolean };
+export type MapPoint = { id: string; name: string; lat: number; lng: number; color: string; label: string; attention?: boolean; labelSide?: string };
 
 /** Oil-well (derrick) glyph, white on the status colour. */
 const WELL_SVG = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -55,7 +55,7 @@ export function PointsMap({
       // Labels go on the outer side of each icon (west half → left, east half → right) so they do not run into neighbours.
       const midLng = (Math.min(...points.map((p) => p.lng)) + Math.max(...points.map((p) => p.lng))) / 2;
       for (const p of points) {
-        const side = p.lng < midLng ? "left" : "right";
+        const side = p.labelSide === "left" || p.labelSide === "right" ? p.labelSide : p.lng < midLng ? "left" : "right";
         const m = L.marker([p.lat, p.lng], {
           icon: wellIcon(L, p, p.id === selectedRef.current),
           title: `${p.name}: ${p.label}`,
@@ -78,7 +78,7 @@ export function PointsMap({
         if (p.id === selectedRef.current) m.setZIndexOffset(1000);
         markerMap.set(p.id, m);
       }
-      map.fitBounds(L.latLngBounds(points.map((p) => [p.lat, p.lng] as [number, number])).pad(0.35));
+      map.fitBounds(L.latLngBounds(points.map((p) => [p.lat, p.lng] as [number, number])).pad(0.06), { maxZoom: 10 });
       mapRef.current = map;
     });
     return () => {
@@ -103,5 +103,5 @@ export function PointsMap({
     }
   }, [selectedId, points]);
 
-  return <div ref={el} className="h-[440px] w-full rounded-xl overflow-hidden bg-[#E8EAED]" role="region" aria-label="Map of injection points" />;
+  return <div ref={el} className="h-[520px] w-full rounded-xl overflow-hidden bg-[#E8EAED]" role="region" aria-label="Map of injection points" />;
 }

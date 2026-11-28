@@ -28,7 +28,7 @@ import { cn } from "@/lib/utils";
 
 const PointsMap = dynamic(() => import("@/components/monitor/points-map").then((m) => m.PointsMap), {
   ssr: false,
-  loading: () => <Skeleton className="h-[440px] w-full rounded-xl" />,
+  loading: () => <Skeleton className="h-[520px] w-full rounded-xl" />,
 });
 
 const STATUS_COLOR: Record<TrendStatus, string> = {
@@ -139,6 +139,7 @@ export function MonitorClient() {
                 name: r.point.name,
                 lat: r.history.lat,
                 lng: r.history.lng,
+                labelSide: r.history.labelSide,
                 color: STATUS_COLOR[r.trend.status],
                 label: TREND_LABEL[r.trend.status],
                 attention: needsAttention(r.trend.status),
