@@ -38,7 +38,7 @@ export default function Home() {
             The dashboard opens on the Performance Monitor: which points are off spec, getting worse, stable or improving.
           </p>
           <Link href="/monitor" className={`${PRIMARY_CTA} mt-8`}>
-            Enter dashboard
+            Open Field Monitor
             <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
           </Link>
         </section>

@@ -38,7 +38,7 @@ function TopBar() {
           href="/monitor"
           className="inline-flex h-10 items-center gap-1.5 rounded-lg px-4 text-sm font-semibold text-white ring-1 ring-inset ring-white/20 transition-colors duration-200 hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2FD3F5]"
         >
-          Enter dashboard
+          Open Field Monitor
           <ArrowRight className="size-4" aria-hidden />
         </Link>
       </div>
@@ -77,7 +77,7 @@ export function Hero() {
               href="/monitor"
               className={PRIMARY_CTA}
             >
-              Enter dashboard
+              Open Field Monitor
               <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
             </Link>
             <Link
