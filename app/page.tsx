@@ -192,7 +192,7 @@ function Kpi({
 }) {
   return (
     <section className={cn("glass rounded-2xl p-6 flex flex-col overflow-hidden min-w-0", false)}>
-      {decor ? <div className="pointer-events-none absolute right-0 bottom-0 w-40 opacity-90">{decor}</div> : null}
+      {decor ? <div className="pointer-events-none absolute right-0 bottom-0 w-32 opacity-90 hidden sm:block">{decor}</div> : null}
       <div className="relative flex items-start justify-between gap-3">
         <span
           className={cn(
